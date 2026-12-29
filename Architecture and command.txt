@@ -1,0 +1,3500 @@
+# CodeType — Complete Project Architecture and Requirements
+
+## 1. Project Overview
+
+CodeType is a web-based code typing and programming practice platform that combines a realistic IDE-inspired environment with a dedicated typing assessment system.
+
+The platform is designed primarily for:
+
+- Computer science students.
+- Competitive programmers.
+- Developers.
+- Candidates preparing for online coding assessments.
+- Candidates preparing for technical interviews.
+- Individuals looking to improve their programming typing speed and accuracy.
+
+The website will provide a dark-themed IDE environment with a file explorer, language-specific practice material, syntax highlighting, intelligent code completion and detailed typing performance analytics.
+
+The assessment functionality will be inspired by Monkeytype, while the interface, branding and implementation will have their own distinct identity.
+
+---
+
+## 2. Primary Objectives
+
+- Improve programming typing speed and accuracy.
+- Provide a realistic IDE-like typing experience.
+- Help users become comfortable with programming syntax.
+- Allow users to practise individual snippets, functions, complete files and framework-specific codebases.
+- Provide detailed performance analytics and progress tracking.
+- Simulate the typing environment encountered during online coding assessments.
+- Provide a special Phone Mode for practising code transcription from a separate reference display.
+
+---
+
+## 3. Supported Programming Languages
+
+The initial version will support:
+
+1. C++
+2. Java
+3. Python
+4. JavaScript
+5. TypeScript
+6. C
+7. SQL
+
+The architecture should allow additional programming languages to be introduced without requiring major changes to the existing system.
+
+Potential future additions:
+
+- Go
+- Rust
+- Kotlin
+- C#
+- PHP
+
+---
+
+## 4. Core Website Features
+
+### 4.1 Code Practice Modes
+
+#### Snippet Mode
+
+Users can practise small programming snippets containing language-specific syntax and common programming constructs.
+
+Examples:
+
+- Loops
+- Conditional statements
+- Arrays
+- Strings
+- Classes and objects
+- Exception handling
+- Collections
+- Lambda expressions
+
+#### Function Mode
+
+Users can practise complete programming functions.
+
+Examples:
+
+- Binary search
+- Merge sort
+- Graph traversal
+- Dynamic programming algorithms
+- String manipulation
+- Database queries
+
+#### File Mode
+
+Users can practise complete source code files.
+
+Examples:
+
+- Solution.cpp
+- Main.java
+- script.py
+- App.tsx
+- UserController.java
+
+#### Framework Mode
+
+Users can explore predefined realistic project structures and select particular files for typing practice.
+
+Initially supported frameworks can include:
+
+Backend:
+
+- Spring Boot
+- Node.js and Express
+- FastAPI
+
+Frontend:
+
+- React
+- Next.js
+
+Users should be able to choose:
+
+- Individual code snippets.
+- Individual functions.
+- Complete source files.
+- Multiple files through sequential practice.
+
+#### Custom Code Mode
+
+Users can paste their own code into the platform, select its programming language and generate a typing assessment.
+
+Custom code will be private by default.
+
+#### Timed Assessment Mode
+
+Users can select predefined assessment durations:
+
+- 15 seconds
+- 30 seconds
+- 60 seconds
+- 120 seconds
+
+Additional completion-based assessments will end when the selected code has been completely typed.
+
+---
+
+## 5. Special Feature — Phone Mode
+
+Phone Mode will be one of the main distinguishing features of the platform.
+
+### 5.1 Concept
+
+A realistic smartphone-sized frame will appear on the left side of the main workspace.
+
+The reference code will be displayed inside this smartphone frame, while the main IDE editor will initially remain empty.
+
+The user must read the reference code from the phone screen and reproduce it manually in the editor.
+
+### 5.2 User Flow
+
+1. User selects programming language.
+2. User selects a snippet, function or source file.
+3. User activates Phone Mode using a prominently visible button.
+4. The file explorer collapses or is replaced by the smartphone reference panel.
+5. The phone screen displays the reference code.
+6. The main editor remains empty.
+7. The timer starts when the user begins typing.
+8. The assessment engine evaluates the typed code.
+9. Results are displayed after completion.
+
+### 5.3 Phone Frame Requirements
+
+- Realistic modern smartphone appearance.
+- Portrait orientation.
+- Approximately 9:19.5 aspect ratio.
+- Responsive dimensions.
+- Approximately 280–340 pixels wide on desktop screens.
+- Dark-themed code display.
+- Syntax highlighting.
+- Vertical and horizontal scrolling where necessary.
+- Adjustable reference font size.
+- Read-only code display.
+- Optional automatic scrolling.
+- Copying and pasting disabled during competitive assessments where technically possible.
+- Ability to switch back to Normal Mode before starting an assessment.
+
+### 5.4 Phone Mode Assessment
+
+Phone Mode will use the same typing assessment engine as Normal Mode.
+
+However, performance records and leaderboards will be maintained separately because both modes have different levels of difficulty.
+
+---
+
+## 6. Typing Assessment Modes
+
+### 6.1 Normal Mode
+
+- Reference code appears directly inside the typing area.
+- Untyped characters appear in a muted colour.
+- Correctly typed characters are highlighted.
+- Incorrectly typed characters are marked.
+- A caret indicates the current typing position.
+
+### 6.2 Phone Mode
+
+- Reference code appears inside a separate smartphone frame.
+- The user types into an independent editor.
+- No ghost text is displayed inside the main editor.
+- Assessment metrics are calculated against the original reference code.
+
+### 6.3 Strict Mode
+
+- Every required character must be manually typed.
+- No automatic bracket completion.
+- No intelligent autocomplete.
+- No automatic generation of indentation characters.
+- Paste is disabled during assessments.
+- Suitable for standardized typing speed comparisons.
+
+### 6.4 IDE-Assisted Mode
+
+- Automatic bracket completion.
+- Automatic quotation mark completion.
+- Intelligent code suggestions.
+- Automatic indentation.
+- Tab completion.
+- Language-specific code snippets.
+
+The platform will distinguish manually entered characters from automatically generated characters.
+
+Automatically generated characters must not artificially increase the user's manual typing WPM.
+
+Strict and IDE-Assisted assessments will have separate performance records and leaderboard categories.
+
+---
+
+## 7. Typing Assessment Engine
+
+The assessment engine is the most important functional component of the application.
+
+### 7.1 Responsibilities
+
+- Track typed characters.
+- Compare typed code with reference code.
+- Detect typing errors.
+- Handle backspace and corrections.
+- Track insertions and deletions.
+- Track manually typed and automatically generated characters separately.
+- Calculate performance metrics.
+- Maintain assessment timer.
+- Record performance over time.
+- Generate final assessment results.
+
+### 7.2 Assessment Metrics
+
+The system will calculate:
+
+- Words per minute (WPM).
+- Raw words per minute.
+- Characters per minute (CPM).
+- Accuracy percentage.
+- Typing consistency.
+- Correct characters.
+- Incorrect characters.
+- Extra characters.
+- Missed characters.
+- Assessment duration.
+- Completion percentage.
+- Time-series performance data.
+- Personal best.
+
+### 7.3 Proposed Metric Formulas
+
+For the initial implementation, we will define and document a consistent scoring specification inspired by common typing test platforms.
+
+WPM:
+
+WPM = (Correct credited characters / 5) / Time in minutes
+
+Raw WPM:
+
+Raw WPM = (Eligible manually typed characters / 5) / Time in minutes
+
+CPM:
+
+CPM = Eligible manually typed characters / Time in minutes
+
+Accuracy:
+
+Accuracy = (Correct eligible keystrokes / Total eligible keystrokes) × 100
+
+Completion:
+
+Completion Percentage = (Completed reference characters / Total reference characters) × 100
+
+Consistency:
+
+Consistency will be calculated using the variation in typing speed across fixed time intervals. The exact normalization formula must be finalized before implementation.
+
+The scoring specification must define how spaces, newlines, corrected mistakes, extra characters and generated characters are counted.
+
+### 7.4 Assessment Lifecycle
+
+Possible assessment states:
+
+- CREATED
+- READY
+- IN_PROGRESS
+- COMPLETED
+- ABANDONED
+- EXPIRED
+
+An assessment will start on the first eligible keystroke rather than immediately when the practice page opens.
+
+The timer will be based on elapsed time rather than relying exclusively on interval counters.
+
+### 7.5 Error Handling
+
+The assessment engine should handle:
+
+- Incorrect characters.
+- Repeated characters.
+- Extra characters.
+- Missing characters.
+- Backspace.
+- Multi-line code.
+- Indentation differences.
+- Tab characters.
+- Line breaks.
+- Automatic bracket insertion.
+- Autocomplete-generated characters.
+
+The engine will preserve the reference code's formatting and normalize line endings consistently.
+
+### 7.6 Real-Time Assessment Calculation
+
+Live typing calculations should take place on the frontend to avoid sending a network request for every keystroke.
+
+The backend will:
+
+- Create authorized assessment sessions.
+- Provide immutable reference content versions.
+- Receive completed assessment submissions.
+- Validate assessment duration and scoring data.
+- Recalculate verifiable metrics.
+- Save results.
+- Update personal records.
+- Determine leaderboard eligibility.
+
+The frontend should never be considered fully trusted for competitive results.
+
+---
+
+## 8. Technology Stack
+
+### Frontend
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- Monaco Editor or a custom typing editor where necessary
+- Zustand for shared client state
+- React Router
+- TanStack Query for API state management
+- Recharts for performance graphs
+
+### Backend
+
+- Java 21
+- Spring Boot
+- Spring Web
+- Spring Security
+- Spring Data JPA
+- Hibernate
+- Bean Validation
+- JWT authentication
+- OAuth 2.0
+- Maven
+- Flyway database migrations
+
+### Database
+
+- PostgreSQL
+
+### Testing
+
+Backend:
+
+- JUnit 5
+- Mockito
+- Spring Boot Test
+- Testcontainers
+
+Frontend:
+
+- Vitest
+- React Testing Library
+- Playwright
+
+### Development and Deployment
+
+- Git
+- GitHub
+- Docker
+- Docker Compose
+- GitHub Actions
+- OpenAPI/Swagger
+
+### Optional Future Infrastructure
+
+- Redis for caching and distributed rate limiting.
+- Object storage for large content collections.
+- Background processing for advanced analytics.
+- CDN for static frontend assets.
+
+These optional technologies should not be added until there is a genuine scalability requirement.
+
+---
+
+## 9. High-Level System Architecture
+
+The initial application will follow a modular monolithic architecture.
+
+A modular monolith is preferred over microservices because it simplifies initial development, testing, deployment and maintenance while preserving clear boundaries between business modules.
+
+Architecture:
+
+```text
+                   USER
+                     |
+                     v
+             React Frontend
+                     |
+        --------------------------
+        |           |            |
+     Editor      Session       Dashboard
+     Engine      Manager       Analytics
+        |           |            |
+        --------------------------
+                     |
+                REST APIs
+                     |
+                     v
+          Spring Boot Application
+                     |
+    ---------------------------------------
+    |          |          |               |
+    Auth     Content   Assessment      Analytics
+    Module   Module      Module         Module
+    |          |          |               |
+    ---------------------------------------
+                     |
+               Service Layer
+                     |
+               Repository Layer
+                     |
+                     v
+                PostgreSQL
+```
+
+The architecture should allow individual backend modules to be extracted into separate services in the future if necessary.
+
+---
+
+## 10. Backend Module Architecture
+
+The backend will be divided into feature-based modules.
+
+### 10.1 Authentication Module
+
+Responsibilities:
+
+- User registration.
+- User login.
+- Password hashing.
+- Access token generation.
+- Refresh token management.
+- Google OAuth authentication.
+- GitHub OAuth authentication.
+- Logout.
+- Password reset.
+- Email verification.
+
+### 10.2 User Module
+
+Responsibilities:
+
+- User profile management.
+- Username management.
+- Profile picture.
+- User preferences.
+- Account deletion.
+- User account status.
+
+### 10.3 Content Module
+
+Responsibilities:
+
+- Programming language management.
+- Snippet management.
+- Function management.
+- Source file management.
+- Framework management.
+- Project structure management.
+- Difficulty classification.
+- Tags.
+- Content search.
+- Content filtering.
+- Content versioning.
+- Custom code management.
+- Favourite content.
+
+### 10.4 Assessment Module
+
+Responsibilities:
+
+- Create assessments.
+- Assign reference content.
+- Start assessment sessions.
+- Track assessment configuration.
+- Validate submitted results.
+- Calculate backend-verifiable metrics.
+- Store attempts.
+- Handle abandoned assessments.
+- Prevent duplicate submissions.
+- Maintain assessment history.
+
+### 10.5 Analytics Module
+
+Responsibilities:
+
+- Average typing speed.
+- Average accuracy.
+- Best typing speed.
+- Language-specific performance.
+- Practice duration.
+- Daily activity.
+- Performance trends.
+- Assessment count.
+- Personal records.
+
+### 10.6 Leaderboard Module
+
+Responsibilities:
+
+- Global leaderboard.
+- Language-specific leaderboard.
+- Assessment duration leaderboard.
+- Phone Mode leaderboard.
+- Strict Mode leaderboard.
+- IDE-Assisted Mode leaderboard.
+- Ranking eligible verified results.
+- Preventing manipulated results from affecting rankings.
+
+### 10.7 Settings Module
+
+Responsibilities:
+
+- Editor configuration.
+- Theme preferences.
+- Typing sound configuration.
+- Autocomplete preferences.
+- Font settings.
+- Cursor settings.
+- Indentation preferences.
+- Default assessment settings.
+
+### 10.8 Administrative Module
+
+Responsibilities:
+
+- Add and update supported languages.
+- Create practice content.
+- Upload framework project structures.
+- Manage content difficulty.
+- Publish and unpublish content.
+- Moderate invalid leaderboard submissions.
+- Manage reported content.
+
+---
+
+## 11. Backend Folder Structure
+
+```text
+backend/
+├── pom.xml
+├── Dockerfile
+├── src/
+│   ├── main/
+│   │   ├── java/com/codetype/
+│   │   │   ├── CodeTypeApplication.java
+│   │   │   ├── config/
+│   │   │   ├── security/
+│   │   │   ├── common/
+│   │   │   │   ├── exception/
+│   │   │   │   ├── response/
+│   │   │   │   └── validation/
+│   │   │   ├── auth/
+│   │   │   │   ├── controller/
+│   │   │   │   ├── service/
+│   │   │   │   ├── dto/
+│   │   │   │   ├── entity/
+│   │   │   │   └── repository/
+│   │   │   ├── user/
+│   │   │   ├── language/
+│   │   │   ├── content/
+│   │   │   ├── framework/
+│   │   │   ├── assessment/
+│   │   │   ├── analytics/
+│   │   │   ├── leaderboard/
+│   │   │   ├── settings/
+│   │   │   └── admin/
+│   │   └── resources/
+│   │       ├── application.yml
+│   │       ├── application-dev.yml
+│   │       ├── application-prod.yml
+│   │       └── db/migration/
+│   └── test/
+└── README.md
+```
+
+Each feature module should maintain its own controllers, services, repositories, entities, DTOs and relevant business logic.
+
+---
+
+## 12. Database Architecture
+
+PostgreSQL will be used as the primary relational database.
+
+The database should use proper foreign key relationships, indexes, constraints and migrations.
+
+### 12.1 users
+
+Stores registered user information.
+
+```text
+id                  UUID PRIMARY KEY
+username            VARCHAR UNIQUE
+email               VARCHAR UNIQUE
+password_hash       VARCHAR NULLABLE
+display_name        VARCHAR
+avatar_url          TEXT
+role                VARCHAR
+email_verified      BOOLEAN
+account_status      VARCHAR
+created_at          TIMESTAMPTZ
+updated_at          TIMESTAMPTZ
+```
+
+Roles:
+
+- USER
+- ADMIN
+
+### 12.2 user_auth_providers
+
+Stores external authentication providers.
+
+```text
+id                  UUID PRIMARY KEY
+user_id             UUID FOREIGN KEY
+provider            VARCHAR
+provider_user_id    VARCHAR
+created_at          TIMESTAMPTZ
+```
+
+Supported providers:
+
+- GOOGLE
+- GITHUB
+
+The combination of provider and provider_user_id must be unique.
+
+### 12.3 refresh_tokens
+
+```text
+id                  UUID PRIMARY KEY
+user_id             UUID FOREIGN KEY
+token_hash          VARCHAR UNIQUE
+expires_at          TIMESTAMPTZ
+revoked_at          TIMESTAMPTZ NULLABLE
+created_at          TIMESTAMPTZ
+```
+
+### 12.4 programming_languages
+
+```text
+id                  UUID PRIMARY KEY
+name                VARCHAR UNIQUE
+slug                VARCHAR UNIQUE
+file_extension      VARCHAR
+editor_language     VARCHAR
+is_active           BOOLEAN
+created_at          TIMESTAMPTZ
+```
+
+### 12.5 frameworks
+
+```text
+id                  UUID PRIMARY KEY
+language_id         UUID FOREIGN KEY
+name                VARCHAR
+slug                VARCHAR UNIQUE
+description         TEXT
+is_active           BOOLEAN
+created_at          TIMESTAMPTZ
+```
+
+### 12.6 projects
+
+Stores framework-specific practice codebases.
+
+```text
+id                  UUID PRIMARY KEY
+framework_id        UUID FOREIGN KEY
+name                VARCHAR
+slug                VARCHAR UNIQUE
+description         TEXT
+difficulty          VARCHAR
+is_published        BOOLEAN
+created_at          TIMESTAMPTZ
+updated_at          TIMESTAMPTZ
+```
+
+### 12.7 project_nodes
+
+Represents hierarchical project folders and files.
+
+```text
+id                  UUID PRIMARY KEY
+project_id          UUID FOREIGN KEY
+parent_id           UUID FOREIGN KEY NULLABLE
+name                VARCHAR
+path                TEXT
+node_type           VARCHAR
+display_order       INTEGER
+```
+
+Node types:
+
+- FILE
+- DIRECTORY
+
+### 12.8 practice_contents
+
+Stores the metadata of each practice item.
+
+```text
+id                  UUID PRIMARY KEY
+language_id         UUID FOREIGN KEY
+project_node_id     UUID FOREIGN KEY NULLABLE
+owner_id            UUID FOREIGN KEY NULLABLE
+title               VARCHAR
+description         TEXT
+content_type        VARCHAR
+difficulty          VARCHAR
+visibility          VARCHAR
+is_published        BOOLEAN
+created_at          TIMESTAMPTZ
+updated_at          TIMESTAMPTZ
+```
+
+Content types:
+
+- SNIPPET
+- FUNCTION
+- FILE
+- CUSTOM
+
+Difficulty:
+
+- EASY
+- MEDIUM
+- HARD
+
+Visibility:
+
+- PUBLIC
+- PRIVATE
+
+### 12.9 content_versions
+
+Stores immutable versions of practice content.
+
+```text
+id                  UUID PRIMARY KEY
+content_id          UUID FOREIGN KEY
+version_number      INTEGER
+code_text           TEXT
+character_count     INTEGER
+line_count          INTEGER
+checksum            VARCHAR
+created_at          TIMESTAMPTZ
+```
+
+Content versioning is important because a previous assessment must remain associated with the exact code originally used, even if the practice content is modified later.
+
+### 12.10 tags
+
+```text
+id                  UUID PRIMARY KEY
+name                VARCHAR UNIQUE
+```
+
+### 12.11 content_tags
+
+```text
+content_id          UUID FOREIGN KEY
+tag_id              UUID FOREIGN KEY
+```
+
+Composite primary key:
+
+```text
+(content_id, tag_id)
+```
+
+Example tags:
+
+- Binary Search
+- Arrays
+- Graphs
+- Dynamic Programming
+- REST API
+- Authentication
+- Spring Security
+
+### 12.12 assessment_sessions
+
+Stores assessment configuration and lifecycle.
+
+```text
+id                  UUID PRIMARY KEY
+user_id             UUID FOREIGN KEY NULLABLE
+guest_session_id    VARCHAR NULLABLE
+content_version_id  UUID FOREIGN KEY
+display_mode        VARCHAR
+assistance_mode     VARCHAR
+test_type           VARCHAR
+duration_seconds    INTEGER NULLABLE
+status              VARCHAR
+created_at          TIMESTAMPTZ
+started_at          TIMESTAMPTZ NULLABLE
+completed_at        TIMESTAMPTZ NULLABLE
+expires_at          TIMESTAMPTZ
+```
+
+Display modes:
+
+- NORMAL
+- PHONE
+
+Assistance modes:
+
+- STRICT
+- IDE_ASSISTED
+
+Test types:
+
+- TIMED
+- COMPLETION
+
+### 12.13 assessment_results
+
+Stores final assessment results.
+
+```text
+id                   UUID PRIMARY KEY
+assessment_id        UUID UNIQUE FOREIGN KEY
+wpm                  DECIMAL
+raw_wpm              DECIMAL
+cpm                  DECIMAL
+accuracy             DECIMAL
+consistency          DECIMAL
+correct_chars        INTEGER
+incorrect_chars      INTEGER
+extra_chars          INTEGER
+missed_chars         INTEGER
+manual_chars         INTEGER
+generated_chars      INTEGER
+total_keystrokes     INTEGER
+duration_ms          BIGINT
+completion_percent   DECIMAL
+scoring_version      VARCHAR
+verification_status  VARCHAR
+leaderboard_eligible BOOLEAN
+created_at           TIMESTAMPTZ
+```
+
+### 12.14 assessment_samples
+
+Stores time-series performance for graphs.
+
+```text
+id                  UUID PRIMARY KEY
+assessment_result_id UUID FOREIGN KEY
+elapsed_ms          BIGINT
+wpm                 DECIMAL
+raw_wpm             DECIMAL
+accuracy            DECIMAL
+error_count         INTEGER
+```
+
+Samples can initially be recorded at one-second intervals.
+
+### 12.15 user_preferences
+
+```text
+user_id             UUID PRIMARY KEY FOREIGN KEY
+theme               VARCHAR
+font_family         VARCHAR
+font_size           INTEGER
+tab_size            INTEGER
+cursor_style        VARCHAR
+typing_sound        BOOLEAN
+auto_indent         BOOLEAN
+auto_brackets       BOOLEAN
+autocomplete        BOOLEAN
+default_language_id UUID FOREIGN KEY NULLABLE
+default_duration    INTEGER
+default_display_mode VARCHAR
+default_assist_mode VARCHAR
+updated_at          TIMESTAMPTZ
+```
+
+### 12.16 favourites
+
+```text
+user_id             UUID FOREIGN KEY
+content_id          UUID FOREIGN KEY
+created_at          TIMESTAMPTZ
+```
+
+Composite primary key:
+
+```text
+(user_id, content_id)
+```
+
+### 12.17 personal_records
+
+```text
+id                  UUID PRIMARY KEY
+user_id             UUID FOREIGN KEY
+language_id         UUID FOREIGN KEY
+result_id           UUID FOREIGN KEY
+category_key        VARCHAR
+best_wpm            DECIMAL
+accuracy            DECIMAL
+achieved_at         TIMESTAMPTZ
+```
+
+The category key will distinguish records by factors such as display mode, assistance mode, test type and assessment duration.
+
+---
+
+## 13. Database Entity Relationships
+
+```text
+users
+  |
+  |--- user_auth_providers
+  |--- refresh_tokens
+  |--- user_preferences
+  |--- favourites
+  |--- personal_records
+  |
+  +--- assessment_sessions
+            |
+            +--- assessment_results
+                       |
+                       +--- assessment_samples
+
+programming_languages
+  |
+  |--- frameworks
+  |       |
+  |       +--- projects
+  |               |
+  |               +--- project_nodes
+  |
+  +--- practice_contents
+            |
+            |--- content_tags --- tags
+            |
+            +--- content_versions
+                      |
+                      +--- assessment_sessions
+```
+
+### Database Indexing
+
+Important indexes should include:
+
+- users.username
+- users.email
+- practice_contents.language_id
+- practice_contents.content_type
+- practice_contents.difficulty
+- projects.framework_id
+- project_nodes.project_id
+- assessment_sessions.user_id
+- assessment_sessions.created_at
+- assessment_results.wpm
+- assessment_results.created_at
+- personal_records.user_id
+- assessment_samples.assessment_result_id
+
+Composite indexes should be introduced according to actual query patterns, particularly for leaderboard filtering and assessment history.
+
+---
+
+## 14. REST API Architecture
+
+All APIs will use a versioned prefix:
+
+```text
+/api/v1
+```
+
+### Authentication APIs
+
+```text
+POST /auth/register
+POST /auth/login
+POST /auth/refresh
+POST /auth/logout
+POST /auth/forgot-password
+POST /auth/reset-password
+POST /auth/verify-email
+```
+
+OAuth login will use Spring Security's OAuth2 authorization flow and callback endpoints.
+
+### User APIs
+
+```text
+GET    /users/me
+PATCH  /users/me
+DELETE /users/me
+GET    /users/me/preferences
+PATCH  /users/me/preferences
+```
+
+### Language APIs
+
+```text
+GET /languages
+GET /languages/{id}
+```
+
+### Content APIs
+
+```text
+GET    /contents
+GET    /contents/{id}
+GET    /contents/{id}/versions/{version}
+GET    /contents/random
+POST   /contents/custom
+PATCH  /contents/custom/{id}
+DELETE /contents/custom/{id}
+```
+
+Content filtering parameters:
+
+```text
+language
+contentType
+difficulty
+framework
+tag
+search
+page
+size
+```
+
+Example:
+
+```text
+GET /contents?language=cpp&contentType=FUNCTION&difficulty=MEDIUM
+```
+
+### Framework APIs
+
+```text
+GET /frameworks
+GET /frameworks/{id}
+GET /frameworks/{id}/projects
+GET /projects/{id}
+GET /projects/{id}/tree
+GET /projects/{id}/files/{fileId}
+```
+
+### Assessment APIs
+
+```text
+POST /assessments
+POST /assessments/{id}/start
+POST /assessments/{id}/complete
+POST /assessments/{id}/abandon
+GET  /assessments/{id}
+GET  /assessments/{id}/result
+GET  /users/me/assessments
+```
+
+### Analytics APIs
+
+```text
+GET /users/me/analytics/overview
+GET /users/me/analytics/languages
+GET /users/me/analytics/activity
+GET /users/me/analytics/trends
+GET /users/me/personal-records
+```
+
+### Leaderboard APIs
+
+```text
+GET /leaderboards
+```
+
+Supported filters:
+
+```text
+language
+displayMode
+assistanceMode
+testType
+duration
+period
+```
+
+### Favourite APIs
+
+```text
+GET    /users/me/favourites
+POST   /users/me/favourites/{contentId}
+DELETE /users/me/favourites/{contentId}
+```
+
+### Admin APIs
+
+```text
+POST   /admin/languages
+PATCH  /admin/languages/{id}
+POST   /admin/frameworks
+POST   /admin/projects
+POST   /admin/contents
+PATCH  /admin/contents/{id}
+POST   /admin/contents/{id}/versions
+PATCH  /admin/contents/{id}/publication
+DELETE /admin/contents/{id}
+```
+
+---
+
+## 15. Frontend Architecture
+
+### Main Website Layout
+
+The main interface will contain:
+
+1. Top navigation bar.
+2. Left-side practice explorer.
+3. Assessment configuration toolbar.
+4. Live typing performance metrics.
+5. Main code editor.
+6. Phone Mode reference panel.
+7. Bottom editor status bar.
+
+### Top Navigation
+
+- Website logo.
+- Practice.
+- Dashboard.
+- Leaderboards.
+- Phone Mode button.
+- Settings.
+- User profile.
+
+### Left Sidebar
+
+- Snippets.
+- Functions.
+- Code files.
+- Framework projects.
+- Assessments.
+- Custom code.
+- Favourites.
+- Programming languages.
+
+### Assessment Toolbar
+
+- Programming language.
+- Practice type.
+- Difficulty.
+- Assessment duration.
+- Timed or completion-based assessment.
+- Strict or IDE-Assisted mode.
+
+### Performance Bar
+
+Displayed above the editor:
+
+- Live WPM.
+- Live accuracy.
+- Remaining time.
+- Completion progress.
+
+### Code Editor
+
+- Dark theme.
+- Syntax highlighting.
+- Line numbers.
+- Smooth caret.
+- Tab support.
+- Automatic indentation.
+- Automatic brackets.
+- Autocomplete.
+- Error highlighting.
+- Keyboard shortcuts.
+
+Monaco Editor can be used for the realistic IDE-assisted editor. Normal guided typing may require a custom rendering layer to give precise control over reference text, caret behaviour and character-level feedback.
+
+---
+
+## 16. Frontend Folder Structure
+
+```text
+frontend/
+├── public/
+├── src/
+│   ├── app/
+│   ├── assets/
+│   ├── components/
+│   │   ├── layout/
+│   │   ├── common/
+│   │   ├── editor/
+│   │   ├── explorer/
+│   │   ├── phone/
+│   │   ├── charts/
+│   │   └── assessment/
+│   ├── features/
+│   │   ├── auth/
+│   │   ├── practice/
+│   │   ├── content/
+│   │   ├── dashboard/
+│   │   ├── leaderboard/
+│   │   └── settings/
+│   ├── engines/
+│   │   ├── typingEngine.ts
+│   │   ├── scoringEngine.ts
+│   │   ├── timerEngine.ts
+│   │   └── comparisonEngine.ts
+│   ├── hooks/
+│   ├── services/
+│   ├── stores/
+│   ├── types/
+│   ├── utils/
+│   └── main.tsx
+├── package.json
+├── Dockerfile
+└── vite.config.ts
+```
+
+---
+
+## 17. User Dashboard
+
+The dashboard will provide detailed user performance information.
+
+### Overview Statistics
+
+- Total tests started.
+- Total tests completed.
+- Average WPM.
+- Highest WPM.
+- Average accuracy.
+- Total typing time.
+- Current practice streak.
+- Longest practice streak.
+
+### Performance Analytics
+
+- WPM progression graph.
+- Accuracy progression graph.
+- Language-wise performance.
+- Practice-mode performance.
+- Daily practice heatmap.
+- Weekly and monthly activity.
+
+### Assessment History
+
+Each completed assessment will display:
+
+- Date.
+- Programming language.
+- Practice mode.
+- Assistance mode.
+- Duration.
+- WPM.
+- Accuracy.
+- Consistency.
+- Result details.
+
+### Personal Records
+
+Records will be maintained separately for:
+
+- Normal Mode.
+- Phone Mode.
+- Strict Mode.
+- IDE-Assisted Mode.
+- Individual programming languages.
+- Different assessment durations.
+
+---
+
+## 18. Assessment Result Page
+
+After an assessment, the result page will display:
+
+- Final WPM.
+- Raw WPM.
+- Accuracy.
+- Consistency.
+- Correct characters.
+- Incorrect characters.
+- Extra characters.
+- Missed characters.
+- Completion percentage.
+- Total duration.
+- WPM performance graph.
+- Error count graph.
+- Personal best indication.
+
+Available actions:
+
+- Restart the same assessment.
+- Start another assessment with the same configuration.
+- Change practice content.
+- Review the original code.
+- Review typing mistakes.
+- Return to dashboard.
+
+---
+
+## 19. Authentication and Security
+
+### Authentication Strategy
+
+- Short-lived JWT access tokens.
+- Refresh token rotation.
+- Secure HTTP-only cookies for refresh tokens.
+- OAuth login using Google and GitHub.
+- Password hashing using BCrypt or Argon2.
+- Server-side authorization.
+
+### Security Measures
+
+- Input validation.
+- Secure password storage.
+- Rate limiting.
+- Restricted CORS configuration.
+- Appropriate CSRF protection.
+- XSS prevention.
+- SQL injection prevention.
+- Environment-based secret configuration.
+- Ownership validation for private content.
+- Assessment submission validation.
+- Role-based authorization.
+- Protection against duplicate assessment submissions.
+
+Custom code will be treated as untrusted text and will not be executed on the server or in the browser.
+
+The initial version will not support arbitrary code execution.
+
+### Competitive Assessment Integrity
+
+For leaderboard-eligible assessments:
+
+- Disable paste where possible.
+- Track assisted characters.
+- Validate session ownership.
+- Validate assessment state transitions.
+- Validate elapsed assessment time.
+- Accept only one completed result per assessment.
+- Detect suspicious performance data.
+- Store a scoring version.
+- Mark unverifiable results as leaderboard-ineligible.
+
+Browser-based assessments cannot be made completely cheat-proof. Therefore, personal practice should remain accessible even when competitive verification is unsuccessful.
+
+---
+
+## 20. Scalability and Performance
+
+The initial backend will remain stateless wherever possible.
+
+Performance considerations:
+
+- Perform live typing calculations on the frontend.
+- Avoid sending individual keystrokes as network requests.
+- Cache frequently accessed public practice content.
+- Use pagination for content lists and assessment history.
+- Use optimized database indexes.
+- Avoid unnecessary database queries.
+- Calculate advanced analytics from stored assessment results.
+- Load code files only when selected.
+- Lazy-load framework project structures where appropriate.
+- Use database transactions for result submission and record updates.
+
+Future scaling options:
+
+- Multiple Spring Boot instances.
+- Redis caching and shared rate limiting.
+- PostgreSQL read replicas.
+- Asynchronous analytics processing.
+- Materialized views for leaderboard queries.
+- CDN-based frontend delivery.
+
+---
+
+## 21. Practice Content Strategy
+
+The platform will maintain its own collection of original or appropriately licensed practice material.
+
+Initial content categories:
+
+### Data Structures and Algorithms
+
+- Arrays
+- Strings
+- Linked Lists
+- Stacks
+- Queues
+- Binary Search
+- Trees
+- Graphs
+- Dynamic Programming
+
+### Programming Fundamentals
+
+- Loops
+- Conditions
+- Functions
+- Classes
+- Object-Oriented Programming
+- Exception Handling
+- Collections
+
+### Backend Development
+
+- REST APIs
+- Controllers
+- Services
+- Repositories
+- DTOs
+- Authentication
+- Database operations
+
+### Frontend Development
+
+- React components
+- React hooks
+- State management
+- Forms
+- API integration
+- TypeScript interfaces
+
+### SQL
+
+- Select queries
+- Joins
+- Aggregation
+- Subqueries
+- Window functions
+- Common table expressions
+
+Framework projects should contain realistic, interconnected source files and directory structures instead of unrelated code snippets.
+
+Third-party code will only be included when its licence permits the intended use, with required attribution.
+
+---
+
+## 22. Testing Strategy
+
+### Backend Testing
+
+- Authentication tests.
+- Authorization tests.
+- Content CRUD tests.
+- Content versioning tests.
+- Assessment lifecycle tests.
+- Assessment result validation tests.
+- Duplicate submission tests.
+- Analytics tests.
+- Leaderboard eligibility tests.
+- Repository integration tests.
+
+### Frontend Testing
+
+- Character comparison.
+- Backspace handling.
+- Incorrect character detection.
+- Extra character detection.
+- Indentation and newline handling.
+- Timer accuracy.
+- WPM calculation.
+- Accuracy calculation.
+- Assisted character tracking.
+- Mode switching.
+- Phone Mode scrolling.
+- Assessment completion.
+- Result page rendering.
+
+### End-to-End Testing
+
+- User registration and login.
+- Selecting a practice snippet.
+- Starting a Normal Mode assessment.
+- Completing a Phone Mode assessment.
+- Viewing performance results.
+- Viewing a previous assessment.
+- Updating user preferences.
+
+The frontend and backend scoring implementations must share the same documented test cases to prevent inconsistent results.
+
+---
+
+## 23. Development Roadmap
+
+### Phase 1 — Project Initialization and Database
+
+- Finalize requirements.
+- Create the GitHub repository.
+- Initialize Spring Boot.
+- Configure Maven dependencies.
+- Configure PostgreSQL.
+- Set up Docker Compose.
+- Configure environment variables.
+- Set up Flyway.
+- Create initial database migrations.
+- Configure application profiles.
+- Establish backend folder structure.
+- Configure global exception handling.
+- Configure Swagger/OpenAPI.
+
+### Phase 2 — Authentication and User Management
+
+- Create user entity.
+- Create user repository.
+- Implement registration.
+- Implement login.
+- Implement password hashing.
+- Configure Spring Security.
+- Implement JWT authentication.
+- Implement refresh tokens.
+- Implement user profile APIs.
+- Test authentication using Postman.
+
+OAuth login and password reset can be completed after the basic authentication flow is working.
+
+### Phase 3 — Practice Content Management
+
+- Create programming language entity.
+- Create framework entity.
+- Create project structure entities.
+- Create practice content entity.
+- Implement content versioning.
+- Implement content CRUD APIs.
+- Implement content filters.
+- Seed initial programming languages.
+- Add initial practice snippets.
+- Add initial function-based content.
+
+### Phase 4 — Assessment Backend
+
+- Finalize scoring specification.
+- Implement assessment session entity.
+- Implement assessment lifecycle.
+- Implement assessment creation API.
+- Implement assessment start API.
+- Implement assessment completion API.
+- Implement result storage.
+- Implement result validation.
+- Implement assessment history.
+- Add assessment test cases.
+
+### Phase 5 — Frontend Foundation
+
+- Initialize React and TypeScript.
+- Configure Tailwind CSS.
+- Build the original dark-themed layout.
+- Create navigation bar.
+- Create explorer sidebar.
+- Create assessment toolbar.
+- Connect authentication APIs.
+- Connect practice content APIs.
+
+### Phase 6 — Typing Engine
+
+- Build the reference text renderer.
+- Implement character-by-character comparison.
+- Implement timer.
+- Calculate WPM.
+- Calculate raw WPM.
+- Calculate accuracy.
+- Implement handling of corrections.
+- Implement real-time metrics.
+- Integrate assessment backend APIs.
+- Build assessment result screen.
+
+### Phase 7 — Phone Mode
+
+- Build realistic smartphone reference frame.
+- Implement read-only reference screen.
+- Implement code scrolling.
+- Integrate independent main editor.
+- Reuse the assessment engine.
+- Implement Phone Mode result categorization.
+- Test different screen sizes.
+
+### Phase 8 — IDE-Assisted Mode
+
+- Integrate Monaco Editor.
+- Implement bracket completion.
+- Implement indentation.
+- Implement autocomplete.
+- Track automatically generated characters.
+- Implement separate assisted-mode scoring and records.
+
+### Phase 9 — Dashboard and Analytics
+
+- Implement analytics backend APIs.
+- Build user dashboard.
+- Add performance graphs.
+- Add activity heatmap.
+- Add assessment history.
+- Add personal records.
+
+### Phase 10 — Additional Features
+
+- Custom code practice.
+- Framework project explorer.
+- Favourites.
+- Google login.
+- GitHub login.
+- Editor preferences.
+- Leaderboards.
+- Administrative content management.
+
+### Phase 11 — Deployment and Optimization
+
+- Containerize frontend and backend.
+- Configure production database.
+- Configure CI/CD using GitHub Actions.
+- Implement production security configurations.
+- Add logging and monitoring.
+- Run integration and end-to-end tests.
+- Perform performance optimization.
+- Deploy the website.
+
+---
+
+## 24. GitHub Repository Structure
+
+A monorepo will be used initially.
+
+```text
+codetype/
+├── backend/
+├── frontend/
+├── docs/
+│   ├── architecture.md
+│   ├── database-design.md
+│   ├── api-contracts.md
+│   ├── assessment-specification.md
+│   └── development-roadmap.md
+├── docker-compose.yml
+├── .github/
+│   └── workflows/
+├── .env.example
+├── .gitignore
+├── LICENSE
+└── README.md
+```
+
+---
+
+## 25. Minimum Viable Product (MVP)
+
+The first usable release should include:
+
+- User registration and login.
+- Guest practice.
+- Supported programming languages.
+- Snippet Mode.
+- Function Mode.
+- Normal Mode.
+- Phone Mode.
+- Strict typing assessment.
+- Real-time WPM and accuracy.
+- Assessment results.
+- Assessment history.
+- Basic user dashboard.
+- Dark IDE-inspired interface.
+
+Advanced autocomplete, complete framework codebases, detailed analytics and public leaderboards can be introduced after the core assessment experience is stable.
+
+---
+
+## 26. Decisions Requiring Confirmation
+
+Before implementation, the following decisions should be finalized:
+
+1. Final website name and branding.
+2. Whether Java Spring Boot is the confirmed backend technology.
+3. Whether PostgreSQL is the confirmed database.
+4. Whether the platform will support guest practice without registration.
+5. Whether guest assessment results can be transferred to an account after registration.
+6. Whether users can publicly share their custom code.
+7. Whether Phone Mode should automatically scroll its reference code.
+8. Whether users should be allowed to correct errors freely or must type each character correctly before progressing.
+9. Whether IDE-assisted typing should measure manual typing speed, effective code output speed, or both.
+10. Whether leaderboards should be limited to standardized assessments.
+11. Whether the website should be open-source or proprietary.
+12. Whether the initial content library should be manually curated or created using a combination of original authored content and reviewed generated content.
+
+---
+
+## 27. Immediate Next Step
+
+Development should begin with the backend and database.
+
+The first implementation milestone will consist of:
+
+1. Creating the project repository.
+2. Initializing the Spring Boot application.
+3. Configuring PostgreSQL using Docker Compose.
+4. Configuring Flyway migrations.
+5. Creating database tables for users, programming languages and practice contents.
+6. Implementing user registration and authentication.
+7. Testing backend APIs independently using Postman.
+
+The frontend will be connected once the foundational backend APIs are operational.
+
+The typing assessment scoring specification should also be finalized early, even though the interactive typing engine will be implemented later, because it directly affects the assessment database, APIs, analytics and leaderboard architecture.
+
+
+
+
+# CodeType — Complete Project Architecture and Requirements
+
+## 1. Project Overview
+
+CodeType is a web-based code typing and programming practice platform that combines a realistic IDE-inspired environment with a dedicated typing assessment system.
+
+The platform is designed primarily for:
+
+- Computer science students.
+- Competitive programmers.
+- Developers.
+- Candidates preparing for online coding assessments.
+- Candidates preparing for technical interviews.
+- Individuals looking to improve their programming typing speed and accuracy.
+
+The website will provide a dark-themed IDE environment with a file explorer, language-specific practice material, syntax highlighting, intelligent code completion and detailed typing performance analytics.
+
+The assessment functionality will be inspired by Monkeytype, while the interface, branding and implementation will have their own distinct identity.
+
+---
+
+## 2. Primary Objectives
+
+- Improve programming typing speed and accuracy.
+- Provide a realistic IDE-like typing experience.
+- Help users become comfortable with programming syntax.
+- Allow users to practise individual snippets, functions, complete files and framework-specific codebases.
+- Provide detailed performance analytics and progress tracking.
+- Simulate the typing environment encountered during online coding assessments.
+- Provide a special Phone Mode for practising code transcription from a separate reference display.
+
+---
+
+## 3. Supported Programming Languages
+
+The initial version will support:
+
+1. C++
+2. Java
+3. Python
+4. JavaScript
+5. TypeScript
+6. C
+7. SQL
+
+The architecture should allow additional programming languages to be introduced without requiring major changes to the existing system.
+
+Potential future additions:
+
+- Go
+- Rust
+- Kotlin
+- C#
+- PHP
+
+---
+
+## 4. Core Website Features
+
+### 4.1 Code Practice Modes
+
+#### Snippet Mode
+
+Users can practise small programming snippets containing language-specific syntax and common programming constructs.
+
+Examples:
+
+- Loops
+- Conditional statements
+- Arrays
+- Strings
+- Classes and objects
+- Exception handling
+- Collections
+- Lambda expressions
+
+#### Function Mode
+
+Users can practise complete programming functions.
+
+Examples:
+
+- Binary search
+- Merge sort
+- Graph traversal
+- Dynamic programming algorithms
+- String manipulation
+- Database queries
+
+#### File Mode
+
+Users can practise complete source code files.
+
+Examples:
+
+- Solution.cpp
+- Main.java
+- script.py
+- App.tsx
+- UserController.java
+
+#### Framework Mode
+
+Users can explore predefined realistic project structures and select particular files for typing practice.
+
+Initially supported frameworks can include:
+
+Backend:
+
+- Spring Boot
+- Node.js and Express
+- FastAPI
+
+Frontend:
+
+- React
+- Next.js
+
+Users should be able to choose:
+
+- Individual code snippets.
+- Individual functions.
+- Complete source files.
+- Multiple files through sequential practice.
+
+#### Custom Code Mode
+
+Users can paste their own code into the platform, select its programming language and generate a typing assessment.
+
+Custom code will be private by default.
+
+#### Timed Assessment Mode
+
+Users can select predefined assessment durations:
+
+- 15 seconds
+- 30 seconds
+- 60 seconds
+- 120 seconds
+
+Additional completion-based assessments will end when the selected code has been completely typed.
+
+---
+
+## 5. Special Feature — Phone Mode
+
+Phone Mode will be one of the main distinguishing features of the platform.
+
+### 5.1 Concept
+
+A realistic smartphone-sized frame will appear on the left side of the main workspace.
+
+The reference code will be displayed inside this smartphone frame, while the main IDE editor will initially remain empty.
+
+The user must read the reference code from the phone screen and reproduce it manually in the editor.
+
+### 5.2 User Flow
+
+1. User selects programming language.
+2. User selects a snippet, function or source file.
+3. User activates Phone Mode using a prominently visible button.
+4. The file explorer collapses or is replaced by the smartphone reference panel.
+5. The phone screen displays the reference code.
+6. The main editor remains empty.
+7. The timer starts when the user begins typing.
+8. The assessment engine evaluates the typed code.
+9. Results are displayed after completion.
+
+### 5.3 Phone Frame Requirements
+
+- Realistic modern smartphone appearance.
+- Portrait orientation.
+- Approximately 9:19.5 aspect ratio.
+- Responsive dimensions.
+- Approximately 280–340 pixels wide on desktop screens.
+- Dark-themed code display.
+- Syntax highlighting.
+- Vertical and horizontal scrolling where necessary.
+- Adjustable reference font size.
+- Read-only code display.
+- Optional automatic scrolling.
+- Copying and pasting disabled during competitive assessments where technically possible.
+- Ability to switch back to Normal Mode before starting an assessment.
+
+### 5.4 Phone Mode Assessment
+
+Phone Mode will use the same typing assessment engine as Normal Mode.
+
+However, performance records and leaderboards will be maintained separately because both modes have different levels of difficulty.
+
+---
+
+## 6. Typing Assessment Modes
+
+### 6.1 Normal Mode
+
+- Reference code appears directly inside the typing area.
+- Untyped characters appear in a muted colour.
+- Correctly typed characters are highlighted.
+- Incorrectly typed characters are marked.
+- A caret indicates the current typing position.
+
+### 6.2 Phone Mode
+
+- Reference code appears inside a separate smartphone frame.
+- The user types into an independent editor.
+- No ghost text is displayed inside the main editor.
+- Assessment metrics are calculated against the original reference code.
+
+### 6.3 Strict Mode
+
+- Every required character must be manually typed.
+- No automatic bracket completion.
+- No intelligent autocomplete.
+- No automatic generation of indentation characters.
+- Paste is disabled during assessments.
+- Suitable for standardized typing speed comparisons.
+
+### 6.4 IDE-Assisted Mode
+
+- Automatic bracket completion.
+- Automatic quotation mark completion.
+- Intelligent code suggestions.
+- Automatic indentation.
+- Tab completion.
+- Language-specific code snippets.
+
+The platform will distinguish manually entered characters from automatically generated characters.
+
+Automatically generated characters must not artificially increase the user's manual typing WPM.
+
+Strict and IDE-Assisted assessments will have separate performance records and leaderboard categories.
+
+---
+
+## 7. Typing Assessment Engine
+
+The assessment engine is the most important functional component of the application.
+
+### 7.1 Responsibilities
+
+- Track typed characters.
+- Compare typed code with reference code.
+- Detect typing errors.
+- Handle backspace and corrections.
+- Track insertions and deletions.
+- Track manually typed and automatically generated characters separately.
+- Calculate performance metrics.
+- Maintain assessment timer.
+- Record performance over time.
+- Generate final assessment results.
+
+### 7.2 Assessment Metrics
+
+The system will calculate:
+
+- Words per minute (WPM).
+- Raw words per minute.
+- Characters per minute (CPM).
+- Accuracy percentage.
+- Typing consistency.
+- Correct characters.
+- Incorrect characters.
+- Extra characters.
+- Missed characters.
+- Assessment duration.
+- Completion percentage.
+- Time-series performance data.
+- Personal best.
+
+### 7.3 Proposed Metric Formulas
+
+For the initial implementation, we will define and document a consistent scoring specification inspired by common typing test platforms.
+
+WPM:
+
+WPM = (Correct credited characters / 5) / Time in minutes
+
+Raw WPM:
+
+Raw WPM = (Eligible manually typed characters / 5) / Time in minutes
+
+CPM:
+
+CPM = Eligible manually typed characters / Time in minutes
+
+Accuracy:
+
+Accuracy = (Correct eligible keystrokes / Total eligible keystrokes) × 100
+
+Completion:
+
+Completion Percentage = (Completed reference characters / Total reference characters) × 100
+
+Consistency:
+
+Consistency will be calculated using the variation in typing speed across fixed time intervals. The exact normalization formula must be finalized before implementation.
+
+The scoring specification must define how spaces, newlines, corrected mistakes, extra characters and generated characters are counted.
+
+### 7.4 Assessment Lifecycle
+
+Possible assessment states:
+
+- CREATED
+- READY
+- IN_PROGRESS
+- COMPLETED
+- ABANDONED
+- EXPIRED
+
+An assessment will start on the first eligible keystroke rather than immediately when the practice page opens.
+
+The timer will be based on elapsed time rather than relying exclusively on interval counters.
+
+### 7.5 Error Handling
+
+The assessment engine should handle:
+
+- Incorrect characters.
+- Repeated characters.
+- Extra characters.
+- Missing characters.
+- Backspace.
+- Multi-line code.
+- Indentation differences.
+- Tab characters.
+- Line breaks.
+- Automatic bracket insertion.
+- Autocomplete-generated characters.
+
+The engine will preserve the reference code's formatting and normalize line endings consistently.
+
+### 7.6 Real-Time Assessment Calculation
+
+Live typing calculations should take place on the frontend to avoid sending a network request for every keystroke.
+
+The backend will:
+
+- Create authorized assessment sessions.
+- Provide immutable reference content versions.
+- Receive completed assessment submissions.
+- Validate assessment duration and scoring data.
+- Recalculate verifiable metrics.
+- Save results.
+- Update personal records.
+- Determine leaderboard eligibility.
+
+The frontend should never be considered fully trusted for competitive results.
+
+---
+
+## 8. Technology Stack
+
+### Frontend
+
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- Monaco Editor or a custom typing editor where necessary
+- Zustand for shared client state
+- React Router
+- TanStack Query for API state management
+- Recharts for performance graphs
+
+### Backend
+
+- Java 21
+- Spring Boot
+- Spring Web
+- Spring Security
+- Spring Data JPA
+- Hibernate
+- Bean Validation
+- JWT authentication
+- OAuth 2.0
+- Maven
+- Flyway database migrations
+
+### Database
+
+- PostgreSQL
+
+### Testing
+
+Backend:
+
+- JUnit 5
+- Mockito
+- Spring Boot Test
+- Testcontainers
+
+Frontend:
+
+- Vitest
+- React Testing Library
+- Playwright
+
+### Development and Deployment
+
+- Git
+- GitHub
+- Docker
+- Docker Compose
+- GitHub Actions
+- OpenAPI/Swagger
+
+### Optional Future Infrastructure
+
+- Redis for caching and distributed rate limiting.
+- Object storage for large content collections.
+- Background processing for advanced analytics.
+- CDN for static frontend assets.
+
+These optional technologies should not be added until there is a genuine scalability requirement.
+
+---
+
+## 9. High-Level System Architecture
+
+The initial application will follow a modular monolithic architecture.
+
+A modular monolith is preferred over microservices because it simplifies initial development, testing, deployment and maintenance while preserving clear boundaries between business modules.
+
+Architecture:
+
+```text
+                   USER
+                     |
+                     v
+             React Frontend
+                     |
+        --------------------------
+        |           |            |
+     Editor      Session       Dashboard
+     Engine      Manager       Analytics
+        |           |            |
+        --------------------------
+                     |
+                REST APIs
+                     |
+                     v
+          Spring Boot Application
+                     |
+    ---------------------------------------
+    |          |          |               |
+    Auth     Content   Assessment      Analytics
+    Module   Module      Module         Module
+    |          |          |               |
+    ---------------------------------------
+                     |
+               Service Layer
+                     |
+               Repository Layer
+                     |
+                     v
+                PostgreSQL
+```
+
+The architecture should allow individual backend modules to be extracted into separate services in the future if necessary.
+
+---
+
+## 10. Backend Module Architecture
+
+The backend will be divided into feature-based modules.
+
+### 10.1 Authentication Module
+
+Responsibilities:
+
+- User registration.
+- User login.
+- Password hashing.
+- Access token generation.
+- Refresh token management.
+- Google OAuth authentication.
+- GitHub OAuth authentication.
+- Logout.
+- Password reset.
+- Email verification.
+
+### 10.2 User Module
+
+Responsibilities:
+
+- User profile management.
+- Username management.
+- Profile picture.
+- User preferences.
+- Account deletion.
+- User account status.
+
+### 10.3 Content Module
+
+Responsibilities:
+
+- Programming language management.
+- Snippet management.
+- Function management.
+- Source file management.
+- Framework management.
+- Project structure management.
+- Difficulty classification.
+- Tags.
+- Content search.
+- Content filtering.
+- Content versioning.
+- Custom code management.
+- Favourite content.
+
+### 10.4 Assessment Module
+
+Responsibilities:
+
+- Create assessments.
+- Assign reference content.
+- Start assessment sessions.
+- Track assessment configuration.
+- Validate submitted results.
+- Calculate backend-verifiable metrics.
+- Store attempts.
+- Handle abandoned assessments.
+- Prevent duplicate submissions.
+- Maintain assessment history.
+
+### 10.5 Analytics Module
+
+Responsibilities:
+
+- Average typing speed.
+- Average accuracy.
+- Best typing speed.
+- Language-specific performance.
+- Practice duration.
+- Daily activity.
+- Performance trends.
+- Assessment count.
+- Personal records.
+
+### 10.6 Leaderboard Module
+
+Responsibilities:
+
+- Global leaderboard.
+- Language-specific leaderboard.
+- Assessment duration leaderboard.
+- Phone Mode leaderboard.
+- Strict Mode leaderboard.
+- IDE-Assisted Mode leaderboard.
+- Ranking eligible verified results.
+- Preventing manipulated results from affecting rankings.
+
+### 10.7 Settings Module
+
+Responsibilities:
+
+- Editor configuration.
+- Theme preferences.
+- Typing sound configuration.
+- Autocomplete preferences.
+- Font settings.
+- Cursor settings.
+- Indentation preferences.
+- Default assessment settings.
+
+### 10.8 Administrative Module
+
+Responsibilities:
+
+- Add and update supported languages.
+- Create practice content.
+- Upload framework project structures.
+- Manage content difficulty.
+- Publish and unpublish content.
+- Moderate invalid leaderboard submissions.
+- Manage reported content.
+
+---
+
+## 11. Backend Folder Structure
+
+```text
+backend/
+├── pom.xml
+├── Dockerfile
+├── src/
+│   ├── main/
+│   │   ├── java/com/codetype/
+│   │   │   ├── CodeTypeApplication.java
+│   │   │   ├── config/
+│   │   │   ├── security/
+│   │   │   ├── common/
+│   │   │   │   ├── exception/
+│   │   │   │   ├── response/
+│   │   │   │   └── validation/
+│   │   │   ├── auth/
+│   │   │   │   ├── controller/
+│   │   │   │   ├── service/
+│   │   │   │   ├── dto/
+│   │   │   │   ├── entity/
+│   │   │   │   └── repository/
+│   │   │   ├── user/
+│   │   │   ├── language/
+│   │   │   ├── content/
+│   │   │   ├── framework/
+│   │   │   ├── assessment/
+│   │   │   ├── analytics/
+│   │   │   ├── leaderboard/
+│   │   │   ├── settings/
+│   │   │   └── admin/
+│   │   └── resources/
+│   │       ├── application.yml
+│   │       ├── application-dev.yml
+│   │       ├── application-prod.yml
+│   │       └── db/migration/
+│   └── test/
+└── README.md
+```
+
+Each feature module should maintain its own controllers, services, repositories, entities, DTOs and relevant business logic.
+
+---
+
+## 12. Database Architecture
+
+PostgreSQL will be used as the primary relational database.
+
+The database should use proper foreign key relationships, indexes, constraints and migrations.
+
+### 12.1 users
+
+Stores registered user information.
+
+```text
+id                  UUID PRIMARY KEY
+username            VARCHAR UNIQUE
+email               VARCHAR UNIQUE
+password_hash       VARCHAR NULLABLE
+display_name        VARCHAR
+avatar_url          TEXT
+role                VARCHAR
+email_verified      BOOLEAN
+account_status      VARCHAR
+created_at          TIMESTAMPTZ
+updated_at          TIMESTAMPTZ
+```
+
+Roles:
+
+- USER
+- ADMIN
+
+### 12.2 user_auth_providers
+
+Stores external authentication providers.
+
+```text
+id                  UUID PRIMARY KEY
+user_id             UUID FOREIGN KEY
+provider            VARCHAR
+provider_user_id    VARCHAR
+created_at          TIMESTAMPTZ
+```
+
+Supported providers:
+
+- GOOGLE
+- GITHUB
+
+The combination of provider and provider_user_id must be unique.
+
+### 12.3 refresh_tokens
+
+```text
+id                  UUID PRIMARY KEY
+user_id             UUID FOREIGN KEY
+token_hash          VARCHAR UNIQUE
+expires_at          TIMESTAMPTZ
+revoked_at          TIMESTAMPTZ NULLABLE
+created_at          TIMESTAMPTZ
+```
+
+### 12.4 programming_languages
+
+```text
+id                  UUID PRIMARY KEY
+name                VARCHAR UNIQUE
+slug                VARCHAR UNIQUE
+file_extension      VARCHAR
+editor_language     VARCHAR
+is_active           BOOLEAN
+created_at          TIMESTAMPTZ
+```
+
+### 12.5 frameworks
+
+```text
+id                  UUID PRIMARY KEY
+language_id         UUID FOREIGN KEY
+name                VARCHAR
+slug                VARCHAR UNIQUE
+description         TEXT
+is_active           BOOLEAN
+created_at          TIMESTAMPTZ
+```
+
+### 12.6 projects
+
+Stores framework-specific practice codebases.
+
+```text
+id                  UUID PRIMARY KEY
+framework_id        UUID FOREIGN KEY
+name                VARCHAR
+slug                VARCHAR UNIQUE
+description         TEXT
+difficulty          VARCHAR
+is_published        BOOLEAN
+created_at          TIMESTAMPTZ
+updated_at          TIMESTAMPTZ
+```
+
+### 12.7 project_nodes
+
+Represents hierarchical project folders and files.
+
+```text
+id                  UUID PRIMARY KEY
+project_id          UUID FOREIGN KEY
+parent_id           UUID FOREIGN KEY NULLABLE
+name                VARCHAR
+path                TEXT
+node_type           VARCHAR
+display_order       INTEGER
+```
+
+Node types:
+
+- FILE
+- DIRECTORY
+
+### 12.8 practice_contents
+
+Stores the metadata of each practice item.
+
+```text
+id                  UUID PRIMARY KEY
+language_id         UUID FOREIGN KEY
+project_node_id     UUID FOREIGN KEY NULLABLE
+owner_id            UUID FOREIGN KEY NULLABLE
+title               VARCHAR
+description         TEXT
+content_type        VARCHAR
+difficulty          VARCHAR
+visibility          VARCHAR
+is_published        BOOLEAN
+created_at          TIMESTAMPTZ
+updated_at          TIMESTAMPTZ
+```
+
+Content types:
+
+- SNIPPET
+- FUNCTION
+- FILE
+- CUSTOM
+
+Difficulty:
+
+- EASY
+- MEDIUM
+- HARD
+
+Visibility:
+
+- PUBLIC
+- PRIVATE
+
+### 12.9 content_versions
+
+Stores immutable versions of practice content.
+
+```text
+id                  UUID PRIMARY KEY
+content_id          UUID FOREIGN KEY
+version_number      INTEGER
+code_text           TEXT
+character_count     INTEGER
+line_count          INTEGER
+checksum            VARCHAR
+created_at          TIMESTAMPTZ
+```
+
+Content versioning is important because a previous assessment must remain associated with the exact code originally used, even if the practice content is modified later.
+
+### 12.10 tags
+
+```text
+id                  UUID PRIMARY KEY
+name                VARCHAR UNIQUE
+```
+
+### 12.11 content_tags
+
+```text
+content_id          UUID FOREIGN KEY
+tag_id              UUID FOREIGN KEY
+```
+
+Composite primary key:
+
+```text
+(content_id, tag_id)
+```
+
+Example tags:
+
+- Binary Search
+- Arrays
+- Graphs
+- Dynamic Programming
+- REST API
+- Authentication
+- Spring Security
+
+### 12.12 assessment_sessions
+
+Stores assessment configuration and lifecycle.
+
+```text
+id                  UUID PRIMARY KEY
+user_id             UUID FOREIGN KEY NULLABLE
+guest_session_id    VARCHAR NULLABLE
+content_version_id  UUID FOREIGN KEY
+display_mode        VARCHAR
+assistance_mode     VARCHAR
+test_type           VARCHAR
+duration_seconds    INTEGER NULLABLE
+status              VARCHAR
+created_at          TIMESTAMPTZ
+started_at          TIMESTAMPTZ NULLABLE
+completed_at        TIMESTAMPTZ NULLABLE
+expires_at          TIMESTAMPTZ
+```
+
+Display modes:
+
+- NORMAL
+- PHONE
+
+Assistance modes:
+
+- STRICT
+- IDE_ASSISTED
+
+Test types:
+
+- TIMED
+- COMPLETION
+
+### 12.13 assessment_results
+
+Stores final assessment results.
+
+```text
+id                   UUID PRIMARY KEY
+assessment_id        UUID UNIQUE FOREIGN KEY
+wpm                  DECIMAL
+raw_wpm              DECIMAL
+cpm                  DECIMAL
+accuracy             DECIMAL
+consistency          DECIMAL
+correct_chars        INTEGER
+incorrect_chars      INTEGER
+extra_chars          INTEGER
+missed_chars         INTEGER
+manual_chars         INTEGER
+generated_chars      INTEGER
+total_keystrokes     INTEGER
+duration_ms          BIGINT
+completion_percent   DECIMAL
+scoring_version      VARCHAR
+verification_status  VARCHAR
+leaderboard_eligible BOOLEAN
+created_at           TIMESTAMPTZ
+```
+
+### 12.14 assessment_samples
+
+Stores time-series performance for graphs.
+
+```text
+id                  UUID PRIMARY KEY
+assessment_result_id UUID FOREIGN KEY
+elapsed_ms          BIGINT
+wpm                 DECIMAL
+raw_wpm             DECIMAL
+accuracy            DECIMAL
+error_count         INTEGER
+```
+
+Samples can initially be recorded at one-second intervals.
+
+### 12.15 user_preferences
+
+```text
+user_id             UUID PRIMARY KEY FOREIGN KEY
+theme               VARCHAR
+font_family         VARCHAR
+font_size           INTEGER
+tab_size            INTEGER
+cursor_style        VARCHAR
+typing_sound        BOOLEAN
+auto_indent         BOOLEAN
+auto_brackets       BOOLEAN
+autocomplete        BOOLEAN
+default_language_id UUID FOREIGN KEY NULLABLE
+default_duration    INTEGER
+default_display_mode VARCHAR
+default_assist_mode VARCHAR
+updated_at          TIMESTAMPTZ
+```
+
+### 12.16 favourites
+
+```text
+user_id             UUID FOREIGN KEY
+content_id          UUID FOREIGN KEY
+created_at          TIMESTAMPTZ
+```
+
+Composite primary key:
+
+```text
+(user_id, content_id)
+```
+
+### 12.17 personal_records
+
+```text
+id                  UUID PRIMARY KEY
+user_id             UUID FOREIGN KEY
+language_id         UUID FOREIGN KEY
+result_id           UUID FOREIGN KEY
+category_key        VARCHAR
+best_wpm            DECIMAL
+accuracy            DECIMAL
+achieved_at         TIMESTAMPTZ
+```
+
+The category key will distinguish records by factors such as display mode, assistance mode, test type and assessment duration.
+
+---
+
+## 13. Database Entity Relationships
+
+```text
+users
+  |
+  |--- user_auth_providers
+  |--- refresh_tokens
+  |--- user_preferences
+  |--- favourites
+  |--- personal_records
+  |
+  +--- assessment_sessions
+            |
+            +--- assessment_results
+                       |
+                       +--- assessment_samples
+
+programming_languages
+  |
+  |--- frameworks
+  |       |
+  |       +--- projects
+  |               |
+  |               +--- project_nodes
+  |
+  +--- practice_contents
+            |
+            |--- content_tags --- tags
+            |
+            +--- content_versions
+                      |
+                      +--- assessment_sessions
+```
+
+### Database Indexing
+
+Important indexes should include:
+
+- users.username
+- users.email
+- practice_contents.language_id
+- practice_contents.content_type
+- practice_contents.difficulty
+- projects.framework_id
+- project_nodes.project_id
+- assessment_sessions.user_id
+- assessment_sessions.created_at
+- assessment_results.wpm
+- assessment_results.created_at
+- personal_records.user_id
+- assessment_samples.assessment_result_id
+
+Composite indexes should be introduced according to actual query patterns, particularly for leaderboard filtering and assessment history.
+
+---
+
+## 14. REST API Architecture
+
+All APIs will use a versioned prefix:
+
+```text
+/api/v1
+```
+
+### Authentication APIs
+
+```text
+POST /auth/register
+POST /auth/login
+POST /auth/refresh
+POST /auth/logout
+POST /auth/forgot-password
+POST /auth/reset-password
+POST /auth/verify-email
+```
+
+OAuth login will use Spring Security's OAuth2 authorization flow and callback endpoints.
+
+### User APIs
+
+```text
+GET    /users/me
+PATCH  /users/me
+DELETE /users/me
+GET    /users/me/preferences
+PATCH  /users/me/preferences
+```
+
+### Language APIs
+
+```text
+GET /languages
+GET /languages/{id}
+```
+
+### Content APIs
+
+```text
+GET    /contents
+GET    /contents/{id}
+GET    /contents/{id}/versions/{version}
+GET    /contents/random
+POST   /contents/custom
+PATCH  /contents/custom/{id}
+DELETE /contents/custom/{id}
+```
+
+Content filtering parameters:
+
+```text
+language
+contentType
+difficulty
+framework
+tag
+search
+page
+size
+```
+
+Example:
+
+```text
+GET /contents?language=cpp&contentType=FUNCTION&difficulty=MEDIUM
+```
+
+### Framework APIs
+
+```text
+GET /frameworks
+GET /frameworks/{id}
+GET /frameworks/{id}/projects
+GET /projects/{id}
+GET /projects/{id}/tree
+GET /projects/{id}/files/{fileId}
+```
+
+### Assessment APIs
+
+```text
+POST /assessments
+POST /assessments/{id}/start
+POST /assessments/{id}/complete
+POST /assessments/{id}/abandon
+GET  /assessments/{id}
+GET  /assessments/{id}/result
+GET  /users/me/assessments
+```
+
+### Analytics APIs
+
+```text
+GET /users/me/analytics/overview
+GET /users/me/analytics/languages
+GET /users/me/analytics/activity
+GET /users/me/analytics/trends
+GET /users/me/personal-records
+```
+
+### Leaderboard APIs
+
+```text
+GET /leaderboards
+```
+
+Supported filters:
+
+```text
+language
+displayMode
+assistanceMode
+testType
+duration
+period
+```
+
+### Favourite APIs
+
+```text
+GET    /users/me/favourites
+POST   /users/me/favourites/{contentId}
+DELETE /users/me/favourites/{contentId}
+```
+
+### Admin APIs
+
+```text
+POST   /admin/languages
+PATCH  /admin/languages/{id}
+POST   /admin/frameworks
+POST   /admin/projects
+POST   /admin/contents
+PATCH  /admin/contents/{id}
+POST   /admin/contents/{id}/versions
+PATCH  /admin/contents/{id}/publication
+DELETE /admin/contents/{id}
+```
+
+---
+
+## 15. Frontend Architecture
+
+### Main Website Layout
+
+The main interface will contain:
+
+1. Top navigation bar.
+2. Left-side practice explorer.
+3. Assessment configuration toolbar.
+4. Live typing performance metrics.
+5. Main code editor.
+6. Phone Mode reference panel.
+7. Bottom editor status bar.
+
+### Top Navigation
+
+- Website logo.
+- Practice.
+- Dashboard.
+- Leaderboards.
+- Phone Mode button.
+- Settings.
+- User profile.
+
+### Left Sidebar
+
+- Snippets.
+- Functions.
+- Code files.
+- Framework projects.
+- Assessments.
+- Custom code.
+- Favourites.
+- Programming languages.
+
+### Assessment Toolbar
+
+- Programming language.
+- Practice type.
+- Difficulty.
+- Assessment duration.
+- Timed or completion-based assessment.
+- Strict or IDE-Assisted mode.
+
+### Performance Bar
+
+Displayed above the editor:
+
+- Live WPM.
+- Live accuracy.
+- Remaining time.
+- Completion progress.
+
+### Code Editor
+
+- Dark theme.
+- Syntax highlighting.
+- Line numbers.
+- Smooth caret.
+- Tab support.
+- Automatic indentation.
+- Automatic brackets.
+- Autocomplete.
+- Error highlighting.
+- Keyboard shortcuts.
+
+Monaco Editor can be used for the realistic IDE-assisted editor. Normal guided typing may require a custom rendering layer to give precise control over reference text, caret behaviour and character-level feedback.
+
+---
+
+## 16. Frontend Folder Structure
+
+```text
+frontend/
+├── public/
+├── src/
+│   ├── app/
+│   ├── assets/
+│   ├── components/
+│   │   ├── layout/
+│   │   ├── common/
+│   │   ├── editor/
+│   │   ├── explorer/
+│   │   ├── phone/
+│   │   ├── charts/
+│   │   └── assessment/
+│   ├── features/
+│   │   ├── auth/
+│   │   ├── practice/
+│   │   ├── content/
+│   │   ├── dashboard/
+│   │   ├── leaderboard/
+│   │   └── settings/
+│   ├── engines/
+│   │   ├── typingEngine.ts
+│   │   ├── scoringEngine.ts
+│   │   ├── timerEngine.ts
+│   │   └── comparisonEngine.ts
+│   ├── hooks/
+│   ├── services/
+│   ├── stores/
+│   ├── types/
+│   ├── utils/
+│   └── main.tsx
+├── package.json
+├── Dockerfile
+└── vite.config.ts
+```
+
+---
+
+## 17. User Dashboard
+
+The dashboard will provide detailed user performance information.
+
+### Overview Statistics
+
+- Total tests started.
+- Total tests completed.
+- Average WPM.
+- Highest WPM.
+- Average accuracy.
+- Total typing time.
+- Current practice streak.
+- Longest practice streak.
+
+### Performance Analytics
+
+- WPM progression graph.
+- Accuracy progression graph.
+- Language-wise performance.
+- Practice-mode performance.
+- Daily practice heatmap.
+- Weekly and monthly activity.
+
+### Assessment History
+
+Each completed assessment will display:
+
+- Date.
+- Programming language.
+- Practice mode.
+- Assistance mode.
+- Duration.
+- WPM.
+- Accuracy.
+- Consistency.
+- Result details.
+
+### Personal Records
+
+Records will be maintained separately for:
+
+- Normal Mode.
+- Phone Mode.
+- Strict Mode.
+- IDE-Assisted Mode.
+- Individual programming languages.
+- Different assessment durations.
+
+---
+
+## 18. Assessment Result Page
+
+After an assessment, the result page will display:
+
+- Final WPM.
+- Raw WPM.
+- Accuracy.
+- Consistency.
+- Correct characters.
+- Incorrect characters.
+- Extra characters.
+- Missed characters.
+- Completion percentage.
+- Total duration.
+- WPM performance graph.
+- Error count graph.
+- Personal best indication.
+
+Available actions:
+
+- Restart the same assessment.
+- Start another assessment with the same configuration.
+- Change practice content.
+- Review the original code.
+- Review typing mistakes.
+- Return to dashboard.
+
+---
+
+## 19. Authentication and Security
+
+### Authentication Strategy
+
+- Short-lived JWT access tokens.
+- Refresh token rotation.
+- Secure HTTP-only cookies for refresh tokens.
+- OAuth login using Google and GitHub.
+- Password hashing using BCrypt or Argon2.
+- Server-side authorization.
+
+### Security Measures
+
+- Input validation.
+- Secure password storage.
+- Rate limiting.
+- Restricted CORS configuration.
+- Appropriate CSRF protection.
+- XSS prevention.
+- SQL injection prevention.
+- Environment-based secret configuration.
+- Ownership validation for private content.
+- Assessment submission validation.
+- Role-based authorization.
+- Protection against duplicate assessment submissions.
+
+Custom code will be treated as untrusted text and will not be executed on the server or in the browser.
+
+The initial version will not support arbitrary code execution.
+
+### Competitive Assessment Integrity
+
+For leaderboard-eligible assessments:
+
+- Disable paste where possible.
+- Track assisted characters.
+- Validate session ownership.
+- Validate assessment state transitions.
+- Validate elapsed assessment time.
+- Accept only one completed result per assessment.
+- Detect suspicious performance data.
+- Store a scoring version.
+- Mark unverifiable results as leaderboard-ineligible.
+
+Browser-based assessments cannot be made completely cheat-proof. Therefore, personal practice should remain accessible even when competitive verification is unsuccessful.
+
+---
+
+## 20. Scalability and Performance
+
+The initial backend will remain stateless wherever possible.
+
+Performance considerations:
+
+- Perform live typing calculations on the frontend.
+- Avoid sending individual keystrokes as network requests.
+- Cache frequently accessed public practice content.
+- Use pagination for content lists and assessment history.
+- Use optimized database indexes.
+- Avoid unnecessary database queries.
+- Calculate advanced analytics from stored assessment results.
+- Load code files only when selected.
+- Lazy-load framework project structures where appropriate.
+- Use database transactions for result submission and record updates.
+
+Future scaling options:
+
+- Multiple Spring Boot instances.
+- Redis caching and shared rate limiting.
+- PostgreSQL read replicas.
+- Asynchronous analytics processing.
+- Materialized views for leaderboard queries.
+- CDN-based frontend delivery.
+
+---
+
+## 21. Practice Content Strategy
+
+The platform will maintain its own collection of original or appropriately licensed practice material.
+
+Initial content categories:
+
+### Data Structures and Algorithms
+
+- Arrays
+- Strings
+- Linked Lists
+- Stacks
+- Queues
+- Binary Search
+- Trees
+- Graphs
+- Dynamic Programming
+
+### Programming Fundamentals
+
+- Loops
+- Conditions
+- Functions
+- Classes
+- Object-Oriented Programming
+- Exception Handling
+- Collections
+
+### Backend Development
+
+- REST APIs
+- Controllers
+- Services
+- Repositories
+- DTOs
+- Authentication
+- Database operations
+
+### Frontend Development
+
+- React components
+- React hooks
+- State management
+- Forms
+- API integration
+- TypeScript interfaces
+
+### SQL
+
+- Select queries
+- Joins
+- Aggregation
+- Subqueries
+- Window functions
+- Common table expressions
+
+Framework projects should contain realistic, interconnected source files and directory structures instead of unrelated code snippets.
+
+Third-party code will only be included when its licence permits the intended use, with required attribution.
+
+---
+
+## 22. Testing Strategy
+
+### Backend Testing
+
+- Authentication tests.
+- Authorization tests.
+- Content CRUD tests.
+- Content versioning tests.
+- Assessment lifecycle tests.
+- Assessment result validation tests.
+- Duplicate submission tests.
+- Analytics tests.
+- Leaderboard eligibility tests.
+- Repository integration tests.
+
+### Frontend Testing
+
+- Character comparison.
+- Backspace handling.
+- Incorrect character detection.
+- Extra character detection.
+- Indentation and newline handling.
+- Timer accuracy.
+- WPM calculation.
+- Accuracy calculation.
+- Assisted character tracking.
+- Mode switching.
+- Phone Mode scrolling.
+- Assessment completion.
+- Result page rendering.
+
+### End-to-End Testing
+
+- User registration and login.
+- Selecting a practice snippet.
+- Starting a Normal Mode assessment.
+- Completing a Phone Mode assessment.
+- Viewing performance results.
+- Viewing a previous assessment.
+- Updating user preferences.
+
+The frontend and backend scoring implementations must share the same documented test cases to prevent inconsistent results.
+
+---
+
+## 23. Development Roadmap
+
+### Phase 1 — Project Initialization and Database
+
+- Finalize requirements.
+- Create the GitHub repository.
+- Initialize Spring Boot.
+- Configure Maven dependencies.
+- Configure PostgreSQL.
+- Set up Docker Compose.
+- Configure environment variables.
+- Set up Flyway.
+- Create initial database migrations.
+- Configure application profiles.
+- Establish backend folder structure.
+- Configure global exception handling.
+- Configure Swagger/OpenAPI.
+
+### Phase 2 — Authentication and User Management
+
+- Create user entity.
+- Create user repository.
+- Implement registration.
+- Implement login.
+- Implement password hashing.
+- Configure Spring Security.
+- Implement JWT authentication.
+- Implement refresh tokens.
+- Implement user profile APIs.
+- Test authentication using Postman.
+
+OAuth login and password reset can be completed after the basic authentication flow is working.
+
+### Phase 3 — Practice Content Management
+
+- Create programming language entity.
+- Create framework entity.
+- Create project structure entities.
+- Create practice content entity.
+- Implement content versioning.
+- Implement content CRUD APIs.
+- Implement content filters.
+- Seed initial programming languages.
+- Add initial practice snippets.
+- Add initial function-based content.
+
+### Phase 4 — Assessment Backend
+
+- Finalize scoring specification.
+- Implement assessment session entity.
+- Implement assessment lifecycle.
+- Implement assessment creation API.
+- Implement assessment start API.
+- Implement assessment completion API.
+- Implement result storage.
+- Implement result validation.
+- Implement assessment history.
+- Add assessment test cases.
+
+### Phase 5 — Frontend Foundation
+
+- Initialize React and TypeScript.
+- Configure Tailwind CSS.
+- Build the original dark-themed layout.
+- Create navigation bar.
+- Create explorer sidebar.
+- Create assessment toolbar.
+- Connect authentication APIs.
+- Connect practice content APIs.
+
+### Phase 6 — Typing Engine
+
+- Build the reference text renderer.
+- Implement character-by-character comparison.
+- Implement timer.
+- Calculate WPM.
+- Calculate raw WPM.
+- Calculate accuracy.
+- Implement handling of corrections.
+- Implement real-time metrics.
+- Integrate assessment backend APIs.
+- Build assessment result screen.
+
+### Phase 7 — Phone Mode
+
+- Build realistic smartphone reference frame.
+- Implement read-only reference screen.
+- Implement code scrolling.
+- Integrate independent main editor.
+- Reuse the assessment engine.
+- Implement Phone Mode result categorization.
+- Test different screen sizes.
+
+### Phase 8 — IDE-Assisted Mode
+
+- Integrate Monaco Editor.
+- Implement bracket completion.
+- Implement indentation.
+- Implement autocomplete.
+- Track automatically generated characters.
+- Implement separate assisted-mode scoring and records.
+
+### Phase 9 — Dashboard and Analytics
+
+- Implement analytics backend APIs.
+- Build user dashboard.
+- Add performance graphs.
+- Add activity heatmap.
+- Add assessment history.
+- Add personal records.
+
+### Phase 10 — Additional Features
+
+- Custom code practice.
+- Framework project explorer.
+- Favourites.
+- Google login.
+- GitHub login.
+- Editor preferences.
+- Leaderboards.
+- Administrative content management.
+
+### Phase 11 — Deployment and Optimization
+
+- Containerize frontend and backend.
+- Configure production database.
+- Configure CI/CD using GitHub Actions.
+- Implement production security configurations.
+- Add logging and monitoring.
+- Run integration and end-to-end tests.
+- Perform performance optimization.
+- Deploy the website.
+
+---
+
+## 24. GitHub Repository Structure
+
+A monorepo will be used initially.
+
+```text
+codetype/
+├── backend/
+├── frontend/
+├── docs/
+│   ├── architecture.md
+│   ├── database-design.md
+│   ├── api-contracts.md
+│   ├── assessment-specification.md
+│   └── development-roadmap.md
+├── docker-compose.yml
+├── .github/
+│   └── workflows/
+├── .env.example
+├── .gitignore
+├── LICENSE
+└── README.md
+```
+
+---
+
+## 25. Minimum Viable Product (MVP)
+
+The first usable release should include:
+
+- User registration and login.
+- Guest practice.
+- Supported programming languages.
+- Snippet Mode.
+- Function Mode.
+- Normal Mode.
+- Phone Mode.
+- Strict typing assessment.
+- Real-time WPM and accuracy.
+- Assessment results.
+- Assessment history.
+- Basic user dashboard.
+- Dark IDE-inspired interface.
+
+Advanced autocomplete, complete framework codebases, detailed analytics and public leaderboards can be introduced after the core assessment experience is stable.
+
+---
+
+## 26. Decisions Requiring Confirmation
+
+Before implementation, the following decisions should be finalized:
+
+1. Final website name and branding.
+2. Whether Java Spring Boot is the confirmed backend technology.
+3. Whether PostgreSQL is the confirmed database.
+4. Whether the platform will support guest practice without registration.
+5. Whether guest assessment results can be transferred to an account after registration.
+6. Whether users can publicly share their custom code.
+7. Whether Phone Mode should automatically scroll its reference code.
+8. Whether users should be allowed to correct errors freely or must type each character correctly before progressing.
+9. Whether IDE-assisted typing should measure manual typing speed, effective code output speed, or both.
+10. Whether leaderboards should be limited to standardized assessments.
+11. Whether the website should be open-source or proprietary.
+12. Whether the initial content library should be manually curated or created using a combination of original authored content and reviewed generated content.
+
+---
+
+## 27. Immediate Next Step
+
+Development should begin with the backend and database.
+
+The first implementation milestone will consist of:
+
+1. Creating the project repository.
+2. Initializing the Spring Boot application.
+3. Configuring PostgreSQL using Docker Compose.
+4. Configuring Flyway migrations.
+5. Creating database tables for users, programming languages and practice contents.
+6. Implementing user registration and authentication.
+7. Testing backend APIs independently using Postman.
+
+The frontend will be connected once the foundational backend APIs are operational.
+
+The typing assessment scoring specification should also be finalized early, even though the interactive typing engine will be implemented later, because it directly affects the assessment database, APIs, analytics and leaderboard architecture.

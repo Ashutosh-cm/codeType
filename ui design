@@ -1,0 +1,229 @@
+# CodeType — Frontend Redesign
+
+Redesign the existing CodeType frontend into a minimal, modern, IDE-inspired code typing platform. Combine the distraction-free experience of Monkeytype with the functionality of a code editor, while maintaining CodeType's own visual identity.
+
+## 1. Important Instructions
+
+- Inspect the existing frontend and backend before making changes.
+- Use the existing frontend technology stack.
+- Do not rebuild the project from scratch.
+- Preserve all existing API integrations, authentication, assessment logic, typing validation and result calculation.
+- Do not modify the backend unless explicitly required.
+- Do not install unnecessary dependencies.
+- Do not use hardcoded data as a replacement for backend API responses.
+- Prioritize UI improvements, responsiveness and component reusability.
+
+## 2. Color Palette
+
+Use a warm charcoal dark theme with muted golden accents.
+
+```css
+--background: #222526;
+--surface: #292C2D;
+--editor-background: #1D2021;
+--sidebar-background: #252829;
+--border: #383C3D;
+--primary-accent: #ECC36C;
+--primary-text: #E6E4D9;
+--secondary-text: #959D9A;
+--keyword-color: #C6AFE8;
+--success-color: #9FCDB4;
+--error-color: #FF8585;
+```
+
+Avoid gradients, excessive shadows, glassmorphism and unnecessary cards. Use subtle borders and minimal rounded corners.
+
+## 3. Typography
+
+- Use JetBrains Mono or IBM Plex Mono for the code editor and typing statistics.
+- Maintain consistent typography throughout the application.
+- Code should be comfortably readable.
+- Use muted text for untyped characters and brighter text for correctly typed characters.
+
+## 4. Overall Layout
+
+Create a desktop IDE-inspired workspace consisting of:
+
+- Top navigation bar
+- Left explorer sidebar
+- Main practice configuration toolbar
+- Live typing statistics
+- Editor file tabs
+- Code typing editor
+- Bottom status bar
+
+The editor should occupy most of the available screen space.
+
+## 5. Top Navigation Bar
+
+Include:
+
+- CodeType logo with a minimal code symbol.
+- Focus mode.
+- Phone mode.
+- User profile or sign-in button.
+- Assessment history.
+
+Keep the navigation minimal and avoid oversized buttons.
+
+## 6. Explorer Sidebar
+
+Create a collapsible sidebar resembling a file explorer in an IDE.
+
+Display supported languages from the existing backend:
+
+- Java
+- C++
+- Python
+- JavaScript
+- TypeScript
+- C
+- SQL
+
+Use small language-specific icons.
+
+Highlight the selected language with a subtle golden background and a thin golden indicator on the left.
+
+Add a future frameworks section containing Spring Boot, React and Node.js. Mark unavailable features as Coming Soon and do not implement mock functionality for them.
+
+## 7. Practice Configuration Toolbar
+
+Above the editor, provide compact controls for:
+
+- Snippet mode
+- Function mode
+- Difficulty selection
+- Next exercise
+
+Use the existing backend-supported content types and difficulties.
+
+Clearly highlight the active configuration.
+
+## 8. Live Typing Statistics
+
+Display the following in a single horizontal row:
+
+- WPM
+- Accuracy
+- Errors
+- Elapsed time
+
+Use large golden numbers with small muted labels underneath.
+
+Do not place each metric inside a separate card.
+
+All values must update using the existing typing assessment logic.
+
+## 9. IDE-Style Editor
+
+This is the most important part of the application.
+
+The editor must include:
+
+- File tab with a language-specific filename.
+- Language icon.
+- File path breadcrumbs.
+- Line numbers.
+- Syntax highlighting.
+- Active line highlighting.
+- Visible indentation.
+- Golden typing cursor.
+- Thin progress bar above the editor.
+- Completion percentage.
+- Monospaced font.
+
+### Character states
+
+- Untyped characters: Muted syntax-highlighted colors.
+- Correctly typed characters: Bright off-white.
+- Incorrectly typed characters: Red with a subtle red background.
+- Current character: Golden cursor indicator.
+
+Preserve the current strict typing validation and backend assessment protocol.
+
+The editor must receive keyboard input immediately after the user focuses it.
+
+Do not introduce automatic bracket completion, autocomplete or automatic indentation in this task, because these features may require changes to assessment validation.
+
+## 10. Bottom Status Bar
+
+Add a compact IDE-style status bar containing:
+
+- Ready, typing or completed status.
+- Current line number.
+- Current column number.
+- Indentation information.
+- UTF-8 encoding.
+- Selected programming language.
+
+Line and column information must update dynamically.
+
+## 11. Focus Mode
+
+Provide a functional focus mode that:
+
+- Hides the explorer sidebar.
+- Expands the editor.
+- Preserves the current typing session.
+- Keeps essential typing statistics visible.
+- Allows users to return to the normal layout.
+
+## 12. Phone Mode
+
+Preserve the existing phone mode functionality.
+
+Redesign it using the same theme, with distinct reference code and typing input areas.
+
+## 13. Keyboard Experience
+
+- Support keyboard navigation.
+- Preserve existing keyboard shortcuts.
+- Provide an accessible restart control.
+- Maintain editor focus during active typing.
+- Avoid accidental assessment resets.
+- Do not allow UI interactions to interfere with the typing session.
+
+## 14. Responsive Design
+
+- Desktop: Full IDE-inspired layout.
+- Tablet: Collapsible explorer.
+- Mobile: Compact navigation with the editor as the primary area.
+
+Avoid horizontal page overflow and clipped controls.
+
+## 15. Code Organization
+
+Separate the frontend into reusable components where appropriate:
+
+```text
+components/
+    Navbar
+    Explorer
+    PracticeToolbar
+    TypingStats
+    CodeEditor
+    EditorTabs
+    StatusBar
+    ResultsPanel
+```
+
+Adapt this structure to the existing project rather than unnecessarily replacing working components.
+
+Use centralized theme variables and avoid duplicated CSS.
+
+## 16. Final Verification
+
+After implementing the redesign:
+
+- Verify frontend and backend integration.
+- Verify language and exercise selection.
+- Verify registration and login.
+- Verify typing validation.
+- Verify WPM and accuracy calculations.
+- Verify assessment completion and history.
+- Verify focus mode and phone mode.
+- Run `npm.cmd run build`.
+- Fix any TypeScript or build errors.
+- Provide a summary of all files modified.
+
+The final result should feel like a professional, distraction-free coding practice environment rather than a generic dashboard. Maintain CodeType's original branding and ensure that the editor remains the main focus.
