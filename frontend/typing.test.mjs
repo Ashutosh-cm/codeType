@@ -1,0 +1,66 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {Session,rates,consistency} from './src/typing.ts'
+
+const source=(code,id='a')=>({id,code})
+const build=(code,seconds=0,ide=true)=>new Session([source(code)],{lines:0,seconds},ide)
+
+test('manual scoring and zero denominators',()=>{
+  assert.deepEqual(rates(150,135,120,30),{rawWpm:60,wpm:48,accuracy:90})
+  assert.deepEqual(rates(0,0,0,0),{rawWpm:0,wpm:0,accuracy:0})
+  assert.equal(consistency([]),null)
+})
+test('corrections, automatic pair and indentation, partial final bucket',()=>{
+  const s=build('a()\n  b')
+  s.input('x',0)
+  s.erase(50)
+  s.input('a(\r\n',500)
+  s.input('b',7300)
+  assert.equal(s.elapsed,7.3)
+  assert.equal(s.correct,4)
+  assert.equal(s.assisted,3)
+  assert.equal(s.corrected,1)
+  assert.equal(s.lines,2)
+  assert.equal(s.stats.accuracy,80)
+  assert.equal(s.samples.length,8)
+  assert.equal(s.samples[1].intervalAccuracy,null)
+  assert.equal(s.samples[0].errors,1)
+  assert.equal(s.samples.at(-1).hits,1)
+  assert.equal(consistency(s.samples),0)
+})
+test('idle start, continuous targets, late input and repeat finalization',()=>{
+  const s=new Session([source('a'),source('bc','b')],{seconds:15,lines:0},false)
+  s.tick(30000)
+  assert.equal(s.started,undefined)
+  s.input('ab',31000)
+  s.input('c',33001)
+  s.input('a',46000)
+  s.tick(50000)
+  assert.deepEqual(s.completed,['a','b'])
+  assert.equal(s.attempts,3)
+  assert.equal(s.samples.length,15)
+  assert.equal(s.samples[2].credit,3)
+  assert.equal(s.elapsed,15)
+  assert.equal(s.done,true)
+})
+test('rapid and exact boundary completion',()=>{
+  const s=build('()')
+  s.input('(',0)
+  assert.equal(s.stats.wpm,0)
+  assert.equal(s.assisted,1)
+  const t=build('ab')
+  t.input('a',0)
+  t.input('b',1000)
+  assert.equal(t.samples.length,1)
+  assert.equal(t.samples[0].hits,2)
+})
+test('line selection and strict input',()=>{
+  for(const lines of [10,25,50]){
+    const s=new Session([source('a\n'.repeat(60))],{seconds:0,lines},false)
+    s.input('a\n'.repeat(lines-1),0)
+    assert.equal(s.done,false)
+    s.input('a',2000)
+    assert.equal(s.done,true)
+    assert.equal(s.lines,lines)
+  }
+})

@@ -1,5 +1,9 @@
 package com.codetype;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import org.springframework.dao.DuplicateKeyException;
 import java.security.Principal;
 import java.time.*;
 import java.util.*;
@@ -16,7 +20,9 @@ class Assessments {
     private final JdbcClient db;
     private final Library library;
 
-    Assessments(JdbcClient db, Library library) {
+    private final ObjectMapper json;
+    Assessments(JdbcClient db, Library library, ObjectMapper json) {
+        this.json = json;
         this.db = db;
         this.library = library;
     }
@@ -24,9 +30,9 @@ class Assessments {
     enum Mode { NORMAL, PHONE }
     record Create(@NotNull UUID contentId, @NotNull Mode mode) {}
     record Session(UUID id, UUID contentId, String mode, String status, OffsetDateTime startedAt,
-                   Long durationMs, Integer mistakes, int assisted) {}
+                   Long durationMs, Integer mistakes, int assisted, @JsonIgnore String telemetry) {}
     record Submission(@NotEmpty @Size(max=20000) String attempts, @Size(max=20000) List<@NotNull Integer> automatic) {}
-    record Result(Session session, int correct, double wpm, double rawWpm, double cpm, double accuracy) {}
+    record Result(Session session, int correct, double wpm, double rawWpm, double cpm, double accuracy, String scope, Double consistency) {}
 
     @PostMapping("/assessments")
     @ResponseStatus(CREATED)
@@ -43,7 +49,7 @@ class Assessments {
     }
 
     private static final String SELECT = """
-        select id,content_id,mode,status,started_at,duration_ms,mistakes,assisted from assessments
+        select id,content_id,mode,status,started_at,duration_ms,mistakes,assisted,telemetry from assessments
         """;
 
     private Session owned(UUID id, Principal user, String guest) {
@@ -105,11 +111,39 @@ class Assessments {
         return result(owned(id,user,guest),cursor);
     }
 
+    @PostMapping("/users/me/assessments")
+    Result save(Principal user, @Valid @RequestBody Analytics data) throws JsonProcessingException {
+        data.validate(library);
+        String payload = json.writeValueAsString(data);
+        try {
+            db.sql("""
+                insert into assessments(id,user_id,content_id,mode,status,started_at,duration_ms,mistakes,assisted,telemetry)
+                values (?,?,?,?,'COMPLETED',?,?,?,?,?)
+                """).params(data.id(),UUID.fromString(user.getName()),data.contentId(),data.mode().name(),
+                    OffsetDateTime.now().minusNanos(Math.round(data.elapsed()*1e9)),Math.round(data.elapsed()*1000),
+                    data.attempts()-data.correct(),data.assisted(),payload).update();
+        } catch (DuplicateKeyException duplicate) {
+            // A retry is valid only for the same owner and immutable submission.
+            if (!payload.equals(owned(data.id(),user,"").telemetry)) throw new ResponseStatusException(CONFLICT);
+        }
+        return result(owned(data.id(),user,""),0);
+    }
+
     private Result result(Session session, int length) {
+        if (session.telemetry != null) {
+            try {
+                var data = json.readValue(session.telemetry,Analytics.class);
+                String scope = data.seconds()>0 ? data.seconds()+"s" : data.lines()>0 ? data.lines()+" lines" : "Full";
+                return new Result(session,data.correct(),data.speed(data.correct()),data.speed(data.attempts()),
+                    data.speed(data.attempts())*5,100.0*data.correct()/data.attempts(),scope,data.consistency());
+            } catch (JsonProcessingException ex) {
+                throw new IllegalStateException("Invalid saved analytics",ex);
+            }
+        }
         int correct = length - session.assisted;
         double minutes = session.durationMs / 60000.0;
         int total = correct + session.mistakes;
-        return new Result(session,correct,correct/5.0/minutes,total/5.0/minutes,total/minutes,100.0*correct/total);
+        return new Result(session,correct,correct/5.0/minutes,total/5.0/minutes,total/minutes,100.0*correct/total,null,null);
     }
 
     @GetMapping("/assessments/{id}/result")
@@ -119,12 +153,57 @@ class Assessments {
         return result(session,library.content(session.contentId).code().length());
     }
 
+    @PostMapping("/users/me/starts/{id}")
+    void recordStart(Principal user, @PathVariable UUID id) {
+        try {
+            db.sql("insert into practice_starts(user_id,session_id) values (?,?)")
+                .params(UUID.fromString(user.getName()),id).update();
+        } catch (DuplicateKeyException alreadyStarted) {
+            // A repeated start for the same account and session counts once.
+        }
+    }
+
+    record Dashboard(OffsetDateTime joined, long started, int rank, int participants, List<Result> results) {}
+
+    @GetMapping("/users/me/dashboard")
+    Dashboard dashboard(Principal user) {
+        UUID owner = UUID.fromString(user.getName());
+        var joined = db.sql("select created_at from users where id=?").param(owner)
+            .query(OffsetDateTime.class).single();
+        long started = db.sql("""
+            select count(*) from (
+                select session_id from practice_starts where user_id=?
+                union select id from assessments where user_id=? and started_at is not null
+            ) starts
+            """).params(owner,owner).query(Long.class).single();
+        var best = new HashMap<UUID,Integer>();
+        db.sql("""
+            select user_id, telemetry from assessments where status='COMPLETED'
+            and duration_ms=15000 and user_id is not null and telemetry is not null
+            """).query((rs,n) -> {
+                try {
+                    var data = json.readTree(rs.getString(2));
+                    if (data.path("seconds").asInt()==15)
+                        best.merge(rs.getObject(1,UUID.class),data.path("correct").asInt(),Math::max);
+                    return n;
+                } catch (JsonProcessingException e) {
+                    throw new IllegalStateException(e);
+                }
+            }).list();
+        int rank = best.containsKey(owner) ? 1+(int)best.values().stream().filter(v -> v>best.get(owner)).count() : 0;
+        return new Dashboard(joined,started,rank,best.size(),results(user,""));
+    }
+
     @GetMapping("/users/me/assessments")
     List<Result> history(Principal user) {
+        return results(user," limit 100");
+    }
+
+    private List<Result> results(Principal user, String limit) {
         var lengths = db.sql("select id,char_length(code) from practice_contents")
             .query((rs,i) -> Map.entry(rs.getObject(1,UUID.class),rs.getInt(2))).list().stream()
             .collect(java.util.stream.Collectors.toMap(Map.Entry::getKey,Map.Entry::getValue));
-        return db.sql(SELECT+" where user_id=? and status='COMPLETED' order by started_at desc limit 100")
+        return db.sql(SELECT+" where user_id=? and status='COMPLETED' order by started_at desc"+limit)
             .param(UUID.fromString(user.getName())).query(Session.class).list().stream()
             .map(s -> result(s,lengths.get(s.contentId))).toList();
     }

@@ -39,6 +39,37 @@ class ApiTest {
             .andExpect(jsonPath("$.length()").value(1));
     }
 
+    @Test void analytics() throws Exception {
+        String account = """
+            {"username":"analytics","email":"analytics@example.org","password":"test-pass"}
+            """;
+        var auth = mvc.perform(post(API+"auth/register").contentType("application/json").content(account))
+            .andExpect(status().isCreated()).andReturn().getResponse();
+        String token = "Bearer "+json.readTree(auth.getContentAsString()).get("accessToken").asText();
+        String path = API+"users/me/assessments";
+        String dashboard = API+"users/me/dashboard";
+        mvc.perform(get(dashboard)).andExpect(status().isUnauthorized());
+        for (int i=0;i<2;i++)
+            mvc.perform(post(API+"users/me/starts/90000000-0000-4000-8000-000000000001")
+                .header("Authorization",token)).andExpect(status().isOk());
+        mvc.perform(get(dashboard).header("Authorization",token))
+            .andExpect(jsonPath("$.started").value(1)).andExpect(jsonPath("$.results").isEmpty());
+        String body = """
+            {"id":"90000000-0000-4000-8000-000000000001","contentId":"10000000-0000-4000-8000-000000000001",
+            "mode":"NORMAL","elapsed":1.5,"attempts":27,"correct":26,"corrected":1,"linesCompleted":1,
+            "completed":["10000000-0000-4000-8000-000000000001"],
+            "intervals":[{"end":1,"delta":20,"hits":19,"lines":0},{"end":1.5,"delta":7,"hits":7,"lines":1}]}
+            """;
+        mvc.perform(post(path).contentType("application/json").content(body)).andExpect(status().isUnauthorized());
+        mvc.perform(post(path).header("Authorization",token).contentType("application/json")
+            .content(body.replace("1.5","2.5"))).andExpect(status().isBadRequest());
+        for (int i=0;i<2;i++) mvc.perform(post(path).header("Authorization",token).contentType("application/json")
+            .content(body)).andExpect(status().isOk()).andExpect(jsonPath("$.wpm").value(208));
+        mvc.perform(get(path).header("Authorization",token)).andExpect(jsonPath("$.length()").value(1));
+        mvc.perform(get(dashboard).header("Authorization",token))
+            .andExpect(jsonPath("$.started").value(1)).andExpect(jsonPath("$.results[0].wpm").value(208));
+    }
+
     @Test void guest() throws Exception {
         mvc.perform(get(API+"languages")).andExpect(jsonPath("$.length()").value(7));
         practice("X-Guest-Token","");

@@ -13,7 +13,11 @@ class Library {
     Library(JdbcClient db) { this.db = db; }
 
     record Language(UUID id, String name, String slug, String fileExtension) {}
-    record Content(UUID id, String language, String title, String contentType, String difficulty, String code) {}
+    record Content(UUID id, String language, String title, String contentType, String difficulty, String code) {
+        public boolean isLongFunction() {
+            return contentType.equals("FUNCTION") && code.lines().count() >= 50;
+        }
+    }
 
     @GetMapping("/languages")
     List<Language> languages() {

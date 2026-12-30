@@ -1,4 +1,4 @@
-﻿*{box-sizing:border-box}
+*{box-sizing:border-box}
 :root{
  color-scheme:dark;
  --bg:#222526;--surface:#292c2d;--editor:#1d2021;--side:#252829;
@@ -20,7 +20,7 @@ header{padding:4px 14px;color:var(--muted);gap:6px}
 h1{margin:0 auto 0 0;color:var(--text);font-size:21px;letter-spacing:-2px;gap:0}
 strong{font-size:16px;letter-spacing:-1px;border:1px solid #ecc36c45;border-radius:10px;color:var(--gold);padding:4px 6px;margin-right:8px}
 article,.work{display:flex;flex:1;min-height:0;min-width:0;position:relative}
-.work{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
+.work{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto}
 .work>*{grid-column:1/-1;min-width:0}
 .work nav{grid-area:1/1}
 .work .metrics{grid-area:1/2}
@@ -30,10 +30,10 @@ article,.work{display:flex;flex:1;min-height:0;min-width:0;position:relative}
 header button,nav button,select,footer button{min-height:32px;padding:5px 9px;font-size:13px}
 header button[aria-expanded=true]{background:var(--wash);color:var(--gold)}
 aside{height:100%;width:246px;overflow:auto;background:var(--side);border-right:var(--line);padding:10px 14px}
-small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:2px;padding:16px 10px;font-weight:700}
+aside small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:2px;padding:16px 10px;font-weight:700}
 small,aside div,.metrics,.tabs,.crumb,footer,em,.label{color:var(--muted)}
-small+div:first-of-type{color:var(--text)}
-small:nth-of-type(2){margin-top:22px;border-top:var(--line);padding-top:22px}
+aside small+div:first-of-type{color:var(--text)}
+aside small:nth-of-type(2){margin-top:22px;border-top:var(--line);padding-top:22px}
 aside div,aside button{width:100%;padding:0 10px;height:clamp(39px,5.4vh,51px)}
 aside button{padding-left:24px;gap:15px;font-size:15px}
 aside button[aria-pressed=true]{box-shadow:inset 3px 0 var(--gold)}
@@ -75,14 +75,14 @@ footer{justify-content:space-between}
 .panel,[role=alert]{padding:12px 2%;max-height:30vh;overflow:auto;margin:0}
 form{flex-wrap:wrap}
 input{background:var(--editor);max-width:100%}
-form button:first-of-type{background:var(--gold);color:var(--editor)}
+form>button:first-of-type{background:var(--gold);color:var(--editor)}
 .focus nav{display:none}
 .focus .work .metrics{grid-column:1/-1;justify-content:center}
 @media(max-width:880px){
- .work{grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto}
+ .work{grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto auto}
  .work nav{grid-area:2/1/3/-1}
  .work .metrics{grid-area:1/1/2/-1;justify-content:space-evenly}
- .focus .work{grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
+ .focus .work{grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto}
  header span{display:none}
  header,nav{gap:3px;padding:4px 8px}
  header button{padding:7px;font-size:12px;gap:4px}
@@ -123,9 +123,91 @@ dialog::backdrop{background:#090c0eb0;backdrop-filter:blur(7px)}
 .auth label{display:grid;gap:7px;font-size:13px}
 .auth input{width:100%;min-width:0;height:44px;border:var(--line);font-size:16px}
 .auth input::placeholder{font-size:13px}
-.auth form button{justify-content:center;font-weight:700;margin-top:4px;height:44px}
+.auth form>button{justify-content:center;font-weight:700;margin-top:4px;height:44px}
+.password{display:grid;gap:7px;position:relative;min-width:0}
+.password input{padding-right:46px}
+.password button{position:absolute;right:2px;bottom:2px;color:var(--muted)}
+.password button:hover,.password button:focus-visible{color:var(--gold)}
+.password input::-ms-reveal{display:none}
 .auth form button:hover{filter:brightness(1.08)}
 .switch{display:flex;align-items:center;justify-content:center;margin-top:12px;color:var(--muted);font-size:13px}
 .switch button{color:var(--gold)}
 .switch button:hover{text-decoration:underline}
 .auth [role=alert]{font-size:13px;border-radius:6px;padding:10px}
+
+.modes,.actions,.legend,.axis{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.modes{padding:5px 16px;border-bottom:var(--line);font-size:13px}
+.modes button{padding:5px 9px;min-height:32px}
+.modes button:disabled{opacity:.4;cursor:default}
+.modes small{margin-left:auto}
+.work:has(.report){display:block}
+.work:has(.report) nav{display:none}
+.report{height:100%;overflow:auto;padding:clamp(28px,12vh,140px) 7vw 36px;color:var(--muted);font-size:14px}
+.report>section{position:relative;max-width:1580px;margin:auto}
+.report h2{position:absolute;clip-path:inset(100%);height:1px;margin:0}
+.report dl,.report dd{margin:0}
+.overview{display:flex;align-items:center;gap:3vw}
+.scores{font-size:clamp(24px,2vw,38px);line-height:1.1}
+.scores dd{font-size:2em;letter-spacing:-.055em;color:var(--gold)}
+.scores div+div{margin-top:10px}
+.chart{flex:1;min-width:0;position:relative;padding:12px 54px 28px 64px;font-size:12px}
+.plot{position:relative;height:clamp(160px,11vw,225px);cursor:crosshair}
+.plot svg{width:100%;height:100%;overflow:visible;position:absolute;stroke-width:3}
+.plot polyline{vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.plot>*{pointer-events:none}
+.gridline,.timeTick,.vertical,.sample,.sample>*,.errorTick,.plot output{position:absolute}
+.gridline{width:100%;border-top:1px solid var(--edge)}
+.gridline span,.errorTick{position:absolute;right:calc(100% + 9px);transform:translateY(-50%)}
+.errorTick{right:auto;left:calc(100% + 9px);transform:translateY(50%)}
+.timeTick{height:100%;border-left:1px solid var(--edge)}
+.timeTick span{position:absolute;top:calc(100% + 8px);transform:translateX(-50%)}
+.vertical{white-space:nowrap;writing-mode:vertical-rl;top:50%;left:-62px;transform:translateY(-50%) rotate(180deg)}
+.vertical.right{left:auto;right:-52px;transform:translateY(-50%)}
+.sample{height:100%;top:0}
+.sample>*{transform:translate(-50%,50%)}
+.sample i{background:#81878a;width:6px;height:6px;border-radius:50%}
+.sample i+i{background:var(--gold)}
+.sample b,.legend span:last-child{color:#ff747e}
+.sample b{font-size:16px}
+.plot output{top:8px;transform:translateX(-50%);padding:9px;background:var(--editor);color:var(--text);white-space:nowrap;line-height:1.6;border-radius:6px;box-shadow:0 3px 16px #0004}
+.legend{position:absolute;top:-18px;right:48px;font-size:11px;gap:18px}
+.legend b,.report dd,.actions button:hover,.report summary:hover,.save button{color:var(--gold)}
+.legend b:before,.legend span:first-of-type:before{content:"";display:inline-block;width:16px;border-top:3px solid currentColor;vertical-align:middle;margin-right:6px}
+.summaryStats{display:flex;justify-content:space-between;gap:14px}
+.report .summaryStats{margin-top:32px;font-size:clamp(15px,1.15vw,22px)}
+.summaryStats dd{font-size:clamp(26px,2.25vw,44px);line-height:1.2}
+.summaryStats div:first-child dd{font-size:1em;line-height:1.35}
+.summaryStats small{display:block;font-size:clamp(10px,.74vw,14px)}
+.actions,.save{display:flex;justify-content:center;align-items:center;margin-top:24px}
+.save{font-size:clamp(13px,1.1vw,19px);text-align:center}
+.actions{gap:clamp(5px,4vw,88px)}
+.actions button{justify-content:center}
+.caption{text-align:center;font-size:12px;margin:18px 0 24px}
+.report details{padding:12px 0;border-top:var(--line);overflow:auto;max-height:260px;font-size:13px}
+.report summary{cursor:pointer}
+.report details dl{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0}
+.report table{width:100%;text-align:right;font-size:12px}
+.modes small{font-size:12px}
+@media(max-width:880px){
+ .modes{gap:2px;padding:4px;font-size:12px;justify-content:center}
+ .modes small{margin:0;text-align:center}
+ .modes button{padding:4px 6px}
+ .report{padding:44px 4vw 20px}
+ .summaryStats{flex-wrap:wrap}
+}
+@media(max-width:700px){
+ .report{padding-top:22px}
+ .overview{display:block}
+ .scores{display:flex;justify-content:space-around;font-size:20px;flex-wrap:wrap}
+ .scores div+div{margin:0}
+ .chart{margin-top:42px;padding:12px 23px 22px 32px;font-size:10px}
+ .vertical{display:none}
+ .legend{right:0;width:100%;justify-content:center;gap:9px;font-size:10px}
+ .timeTick:nth-last-of-type(even):not(.origin) span{display:none}
+ .plot output{left:50%!important}
+ .report .summaryStats{display:grid;grid-template-columns:repeat(3,1fr);font-size:13px;gap:14px 5px}
+ .summaryStats div:nth-child(3){grid-column:span 2;grid-row:2}
+ .summaryStats dd{font-size:22px}
+ .summaryStats small{font-size:9px}
+ .actions{gap:0;justify-content:space-around}
+}
