@@ -11,6 +11,7 @@ record Analytics(@NotNull UUID id, @NotNull UUID contentId, @NotNull Assessments
                  @Min(0) @Max(100000) int attempts, @Min(0) int correct,
                  @Min(0) @Max(100000) int assisted, @Min(0) int linesCompleted,
                  @Min(0) int corrected, @Min(0) @Max(100000) int deletes,
+                 @Min(0) Integer progress,
                  @NotNull @Size(max=5000) List<@NotNull UUID> completed,
                  @NotNull @Size(max=3600) List<@NotNull @Valid Interval> intervals) {
     record Interval(double end, @Min(0) @Max(100000) int delta, @Min(0) int hits, @Min(0) int lines) {}
@@ -31,7 +32,8 @@ record Analytics(@NotNull UUID id, @NotNull UUID contentId, @NotNull Assessments
         for (int i=0; i<intervals.size(); i++) {
             Interval sample = intervals.get(i);
             require(sample.end == Math.min(i+1,elapsed) && sample.hits <= sample.delta);
-            require(sample.lines >= previousLines && sample.lines <= linesCompleted);
+            if (progress == null) require(sample.lines >= previousLines && sample.lines <= linesCompleted);
+            else require(sample.lines <= attempts + assisted);
             previousLines = sample.lines;
             total += sample.delta;
             good += sample.hits;
@@ -40,6 +42,13 @@ record Analytics(@NotNull UUID id, @NotNull UUID contentId, @NotNull Assessments
 
         var source = library.content(contentId);
         int consumed = correct + assisted;
+        // Free editing can remove credited keys or realign previously mistyped text.
+        if (progress != null) {
+            int retained = attempts + assisted - deletes;
+            require(mode == Assessments.Mode.PHONE && progress <= retained);
+            if (seconds == 0) require(progress == retained);
+            consumed = progress;
+        }
         if (seconds == 0) {
             require(Set.of(0,10,25,50).contains(lines) && completed.equals(List.of(contentId)));
             String code = normalized(source);
@@ -49,10 +58,11 @@ record Analytics(@NotNull UUID id, @NotNull UUID contentId, @NotNull Assessments
         } else {
             require(Set.of(15,30,60,120).contains(seconds) && elapsed == seconds && lines == 0);
             var pool = new LinkedHashMap<UUID,String>();
-            pool.put(contentId,normalized(source));
-            for (var c : library.contents(source.language(),source.contentType(),""))
-                if (!source.isLongFunction() || c.isLongFunction()) pool.put(c.id(),normalized(c));
-            var ids = List.copyOf(pool.keySet());
+            for (var c : library.contents(source.language(),source.contentType(),"",false))
+                pool.put(c.id(),normalized(c));
+            var ids = new ArrayList<>(pool.keySet());
+            require(ids.contains(contentId));
+            Collections.rotate(ids, -ids.indexOf(contentId));
             int finished = 0;
             for (int i=0; i<completed.size(); i++) {
                 UUID key = completed.get(i);

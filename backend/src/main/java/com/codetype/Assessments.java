@@ -17,6 +17,26 @@ import static org.springframework.http.HttpStatus.*;
 @RestController
 @RequestMapping("/api/v1")
 class Assessments {
+    // Keep SQL token boundaries consistent with frontend/src/sql.ts.
+    private static final java.util.regex.Pattern SQL_TOKENS = java.util.regex.Pattern.compile(
+        "'(?:''|[^'])*'|\"(?:\"\"|[^\"])*\"|\\$\\w*\\$|\\b(?:ALL|AND|ARRAY|AS|ASC|BEGIN|BETWEEN|BY|CASE|"
+            + "CONTINUE|CREATE|CROSS|CURRENT|DECLARE|DEFAULT|DELETE|DESC|DISTINCT|DO|ELSE|ELSIF|END|EXCEPT|EXISTS|"
+            + "FALSE|FETCH|FOR|FOREACH|FROM|FULL|FUNCTION|GROUP|HAVING|IF|IMMUTABLE|IN|INNER|INSERT|INTEGER|"
+            + "INTERSECT|INTO|IS|JOIN|LANGUAGE|LEFT|LIKE|LIMIT|LOOP|NOT|NULL|OFFSET|ON|OR|ORDER|OUTER|OVER|"
+            + "PARTITION|PLPGSQL|PRECEDING|RECURSIVE|REPLACE|RETURN|RETURNS|RIGHT|ROW|ROWS|SELECT|SET|STRICT|TABLE|"
+            + "TEXT|THEN|TRUE|UNBOUNDED|UNION|UPDATE|VALUES|WHEN|WHERE|WHILE|WITH)\\b|\\b(?:ABS|ARRAY_APPEND|AVG|"
+            + "CARDINALITY|COALESCE|COUNT|DENSE_RANK|GREATEST|LAG|LEAD|LEAST|LENGTH|LOWER|MAX|MIN|RANK|ROUND|"
+            + "ROW_NUMBER|SUBSTR|SUBSTRING|SUM|TRIM|UPPER)(?=\\s*\\()",
+        java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    static BitSet sqlCaseMask(String code) {
+        var mask = new BitSet();
+        var tokens = SQL_TOKENS.matcher(code);
+        while (tokens.find()) {
+            if (Character.isLetter(code.charAt(tokens.start()))) mask.set(tokens.start(), tokens.end());
+        }
+        return mask;
+    }
     private final JdbcClient db;
     private final Library library;
 
@@ -83,11 +103,15 @@ class Assessments {
         if (!session.status.equals("IN_PROGRESS")) throw new ResponseStatusException(CONFLICT);
         long elapsed = Duration.between(session.startedAt,OffsetDateTime.now()).toMillis();
         if (elapsed < 1 || elapsed > 3600000) throw new ResponseStatusException(CONFLICT);
-        String code = library.content(session.contentId).code();
+        var content = library.content(session.contentId);
+        String code = content.code();
+        var mask = content.language().equals("sql") ? sqlCaseMask(code) : new BitSet();
         int cursor = 0;
         for (char attempt : input.attempts.toCharArray()) {
             if (cursor == code.length()) throw new ResponseStatusException(BAD_REQUEST);
-            if (attempt == code.charAt(cursor)) cursor++;
+            char expected = code.charAt(cursor);
+            if (attempt == expected || (mask.get(cursor) &&
+                    Character.toLowerCase(attempt) == Character.toLowerCase(expected))) cursor++;
         }
         if (cursor != code.length()) throw new ResponseStatusException(BAD_REQUEST);
         int assisted = 0, previous = -1;

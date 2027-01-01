@@ -26,7 +26,7 @@ export function Explorer({languages,current,pick}:{languages:Language[],current:
 }
 
 const tokens=/"(?:\\.|[^"\\])*"|'[^']*'|\b(?:int|static|public|void|double|boolean|true|false|return|def|if|else|while|for|function|const|let|number|string|select|from|order|by|group|as|count|where|std|char|float)\b|\b\d+\b|\w+(?=\()/gi
-export function CodeLines({code,position,wrong,ends}:{ends:Map<number,number>,code:string,position:number,wrong:boolean}){
+export function CodeLines({code,position,wrong,ends,editing,errors}:{editing?:boolean,errors?:Set<number>,ends:Map<number,number>,code:string,position:number,wrong:boolean}){
   const cursor=useRef<HTMLElement>(null)
   useLayoutEffect(()=>{cursor.current?.scrollIntoView({block:'nearest',inline:'nearest'})},[position])
   let offset=0
@@ -41,9 +41,9 @@ export function CodeLines({code,position,wrong,ends}:{ends:Map<number,number>,co
       for(let j=0;j<word.length;j++) colors[at+j]=color
     }
     return <div key={i} className={active?'active':''}><i aria-hidden>{i+1}</i>
-      {(line+(position===start+line.length&&position<code.length?'↵':'')).split('').map((ch,j)=>
-        start+j===position?<mark key={j} ref={cursor} className={wrong?'wrong':ends.has(position)?'paired':''}>{ch}</mark>:
-          <span key={j} className={start+j<position?'typed':(ends.get(start+j)??Infinity)<position?'pending':colors[j]}>{ch}</span>)}
+      {(line+(!editing&&position===start+line.length&&position<code.length?'↵':'')).split('').map((ch,j)=>
+        !editing&&start+j===position?<mark key={j} ref={cursor} className={wrong?'wrong':ends.has(position)?'paired':''}>{ch}</mark>:
+          <span key={j} className={errors?.has(start+j)?'mistyped':!editing&&start+j<position?'typed':(ends.get(start+j)??Infinity)<position?'pending':colors[j]}>{ch}</span>)}
     </div>
   })}</div>
 }

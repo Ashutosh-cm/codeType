@@ -15,7 +15,65 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ApiTest {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper json;
+    @Autowired Library library;
     static final String API="/api/v1/";
+
+    @Test void sqlKeywordsAndCallsIgnoreCaseButNamesAndLiteralsDoNot() {
+        String code = "SELECT count(id), \"SELECT\", 'it''s FROM' FROM orders";
+        var mask = Assessments.sqlCaseMask(code);
+        org.junit.jupiter.api.Assertions.assertTrue(mask.get(0));
+        org.junit.jupiter.api.Assertions.assertTrue(mask.get(code.indexOf("count")));
+        org.junit.jupiter.api.Assertions.assertTrue(mask.get(code.lastIndexOf("FROM")));
+        org.junit.jupiter.api.Assertions.assertEquals(15, mask.cardinality());
+    }
+
+    @Test void practiceCodeHasNoCommentsAndLongSnippets() {
+        for (var exercise : library.contents("", "", "", false)) {
+            String code = exercise.code();
+            org.junit.jupiter.api.Assertions.assertFalse(code.lines().map(String::stripLeading)
+                .anyMatch(line -> line.startsWith("//") || line.startsWith("# ") || line.startsWith("--")),
+                exercise.title());
+            if (exercise.contentType().equals("SNIPPET")) {
+                org.junit.jupiter.api.Assertions.assertTrue(code.lines().count() >= 120, exercise.title());
+            }
+        }
+    }
+
+    @Test void cppExercisesUseOneNamespaceDirective() {
+        var exercises = library.contents("cpp", "", "", false);
+        org.junit.jupiter.api.Assertions.assertEquals(6, exercises.size());
+        for (var exercise : exercises) {
+            String code = exercise.code();
+            org.junit.jupiter.api.Assertions.assertFalse(code.contains("std::"));
+            org.junit.jupiter.api.Assertions.assertEquals(1L,
+                code.lines().filter("using namespace std;"::equals).count());
+        }
+    }
+
+    @Test void timedRotationWrapsFromEveryStartingExercise() {
+        for (var language : library.languages()) {
+            for (String kind : java.util.List.of("FUNCTION", "SNIPPET")) {
+                var group = library.contents(language.slug(), kind, "", false);
+                org.junit.jupiter.api.Assertions.assertEquals(3, group.size());
+                for (int start = 0; start < group.size(); start++) {
+                    var first = group.get(start);
+                    var second = group.get((start + 1) % group.size());
+                    var third = group.get((start + 2) % group.size());
+                    int chars = (first.code() + second.code()).replace("\r", "").length() + 1;
+                    int lines = (int)(first.code().lines().count() + second.code().lines().count());
+                    var intervals = new java.util.ArrayList<Analytics.Interval>();
+                    for (int i = 1; i <= 15; i++) {
+                        int hits = i == 15 ? chars : 0;
+                        intervals.add(new Analytics.Interval(i, hits, hits, i == 15 ? lines : 0));
+                    }
+                    new Analytics(java.util.UUID.randomUUID(), first.id(), Assessments.Mode.NORMAL,
+                        15, 0, false, 15, chars, chars, 0, lines, 0, 0, null,
+                        java.util.List.of(first.id(), second.id()), intervals).validate(library);
+                    org.junit.jupiter.api.Assertions.assertTrue(third.code().lines().count() >= 50);
+                }
+            }
+        }
+    }
 
     @Test void account() throws Exception {
         String body = """
@@ -68,6 +126,12 @@ class ApiTest {
         mvc.perform(get(path).header("Authorization",token)).andExpect(jsonPath("$.length()").value(1));
         mvc.perform(get(dashboard).header("Authorization",token))
             .andExpect(jsonPath("$.started").value(1)).andExpect(jsonPath("$.results[0].wpm").value(208));
+        String phone = body.replace("90000000-", "91000000-")
+            .replace("\"NORMAL\"", "\"PHONE\",\"deletes\":1,\"progress\":26");
+        mvc.perform(post(path).header("Authorization",token).contentType("application/json")
+            .content(phone.replace("\"deletes\":1", "\"deletes\":2"))).andExpect(status().isBadRequest());
+        mvc.perform(post(path).header("Authorization",token).contentType("application/json")
+            .content(phone)).andExpect(status().isOk()).andExpect(jsonPath("$.session.mode").value("PHONE"));
     }
 
     @Test void guest() throws Exception {
@@ -77,7 +141,7 @@ class ApiTest {
 
     void practice(String header,String token) throws Exception {
         var content = json.readTree(mvc.perform(get(API+"contents?language=c&contentType=SNIPPET"))
-            .andExpect(jsonPath("$.length()").value(1)).andReturn().getResponse().getContentAsString()).get(0);
+            .andExpect(jsonPath("$.length()").value(3)).andReturn().getResponse().getContentAsString()).get(0);
         var session = json.readTree(mvc.perform(post(API+"assessments").header(header,token)
             .contentType("application/json").content("{\"mode\":\"NORMAL\",\"contentId\":"+content.get("id")+"}"))
             .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString());
@@ -88,7 +152,7 @@ class ApiTest {
         mvc.perform(post(path+"/complete").header(header,token).contentType("application/json")
             .content("{\"attempts\":\"partial\"}")).andExpect(status().isBadRequest());
         var complete = post(path+"/complete").header(header,token).contentType("application/json")
-            .content("{\"attempts\":\"xint count = 0;\"}");
+            .content(json.writeValueAsString(java.util.Map.of("attempts","x"+content.get("code").asText())));
         mvc.perform(complete).andExpect(status().isOk()).andExpect(jsonPath("$.session.mistakes").value(1));
         mvc.perform(complete).andExpect(status().isConflict());
         mvc.perform(get(path+"/result")).andExpect(status().isNotFound());

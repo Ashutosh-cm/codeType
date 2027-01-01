@@ -31,9 +31,9 @@ Once the console shows `Started CodeType`, open any of these links. They work wi
 | Endpoint | Expected JSON in a fresh demo |
 | --- | --- |
 | [Languages](http://127.0.0.1:8080/api/v1/languages) | 7 programming languages |
-| [All exercises](http://127.0.0.1:8080/api/v1/contents) | 21 exercises |
-| [Java exercises](http://127.0.0.1:8080/api/v1/contents?language=java) | A Java snippet and two functions |
-| [Python exercises](http://127.0.0.1:8080/api/v1/contents?language=python) | A Python snippet and two functions |
+| [All exercises](http://127.0.0.1:8080/api/v1/contents) | 42 active exercises |
+| [Java exercises](http://127.0.0.1:8080/api/v1/contents?language=java) | Three Java programs and three functions |
+| [Python exercises](http://127.0.0.1:8080/api/v1/contents?language=python) | Three Python programs and three functions |
 
 If Flyway reports `Connection to localhost:5432 refused`, Spring is trying to reach PostgreSQL. For the demo, clear any active profile in IntelliJ and remove any `SPRING_PROFILES_ACTIVE` override, then restart. For persistent storage, follow the [PostgreSQL setup](#postgresql).
 
@@ -60,19 +60,13 @@ Choose a language in the explorer, then select **Snippet** or **Function**. Use 
 
 New sessions default to a 30-second Java function. The first typing attempt starts the clock, even if the character is wrong. Focusing the editor does not start it. Switching tabs does not pause it.
 
-**Timed Function** uses long exercises in all seven languages. Finishing early loads the next matching exercise, or repeats the only match, without resetting the timer, scores or graph. Snippet practice still uses short examples.
+**Snippet** provides complete runnable programs with sample data and output. SQL snippets use self-contained queries. **Function** provides standalone functions, including PostgreSQL functions for SQL practice.
 
-| Language | Long exercise | Lines |
-| --- | --- | ---: |
-| C | Score Report | 50 |
-| C++ | Score Report | 51 |
-| Java | Score Summary | 50 |
-| JavaScript | Order Summary | 52 |
-| Python | Activity Summary | 52 |
-| SQL | Monthly Sales | 54 |
-| TypeScript | Order Summary | 56 |
+The algorithm catalog covers prefix sums, knapsack, breadth-first search, palindrome partitioning, sliding windows and union-find. SQL exercises use recursive queries, window functions and PostgreSQL functions for edit distance, increasing subsequences and coin change.
 
-**Code** shows elapsed time and the actual target length. Short functions remain available. Line counts longer than the exercise are disabled. For a quick test, start with the default Java function, choose **Code**, then **10** and complete the first ten lines.
+Each language has three exercises per type. Full snippets contain at least 120 lines and functions contain at least 50 lines. Practice targets omit comments. Restart, Next and starting again from results cycle through the three matching exercises in order. In a timed test, finishing a target moves to the next one without resetting the timer, graph or accuracy counters.
+
+**Code** shows elapsed time and the actual target length. Line counts longer than the exercise are disabled. For a quick test, start with the default Java function, choose **Code**, then **10** and complete the first ten lines.
 
 ### Editor and shortcuts
 
@@ -85,7 +79,7 @@ IDE mode includes syntax highlighting, paired closers and automatic indentation.
 | Tab | Fill indentation or skip a pending paired closer in IDE mode |
 | Backspace or Delete | Clear the error highlight while keeping matched code |
 | Escape | Release keyboard focus from the editor |
-| Ctrl+Enter or Cmd+Enter | Restart in the editor or retry directly from results with the same exercise and settings |
+| Ctrl+Enter or Cmd+Enter | Start the next matching exercise with the same settings |
 
 Restarting clears the current timer, samples and counters. The editor asks before discarding an active attempt. Saved results are preserved.
 
@@ -95,7 +89,7 @@ When time expires or you finish the target, the editor switches to a responsive 
 
 - **Speed graph** shows cumulative WPM in gold, interval raw WPM in gray and errors as red crosses on the right axis. Hover over the graph for interval details or expand **Interval data** for a keyboard-accessible table.
 - **Error review** shows expected and typed characters, exercise number, line and column, common mistakes, corrected and unresolved errors, assisted characters and deletes.
-- **Actions** let you retry, move to another matching target when available, return to practice or copy a plain-text summary. Hover over an icon for its label.
+- **Actions** let you start a new attempt on the next matching target, return to practice or copy a plain-text summary. Hover over an icon for its label.
 
 Guests see results immediately in the browser. Sign in before starting to save results automatically. If a save fails, the dashboard stays visible and **Retry save** resubmits the same session ID. Reloading the page returns the interface to guest mode.
 
@@ -143,7 +137,7 @@ Flyway creates the schema and seeds the library. The database defaults to codety
 
 ### Database updates
 
-Flyway applies migrations automatically at backend startup. [V4](backend/src/main/resources/db/migration/V4__session_analytics.sql) adds a nullable telemetry column and the long Java exercise. [V5](backend/src/main/resources/db/migration/V5__long_functions.sql) adds the other six long exercises. [V6](backend/src/main/resources/db/migration/V6__practice_starts.sql) tracks signed-in starts. Earlier saved tests count toward starts, but previously discarded browser attempts cannot be recovered.
+Flyway applies migrations automatically at backend startup. [V4](backend/src/main/resources/db/migration/V4__session_analytics.sql) adds a nullable telemetry column and the long Java exercise. [V5](backend/src/main/resources/db/migration/V5__long_functions.sql) adds the other six long exercises. [V6](backend/src/main/resources/db/migration/V6__practice_starts.sql) tracks signed-in starts. [V7](backend/src/main/resources/db/migration/V7__expanded_practice.sql) archives shorter exercises and expands the active catalog. [V9](backend/src/main/resources/db/migration/V9__algorithm_practice.sql) adds the algorithm catalog without reusing historical IDs. Use `includeArchived=true` to resolve older history entries. Earlier saved tests count toward starts, but previously discarded browser attempts cannot be recovered.
 
 ## Assessment API
 

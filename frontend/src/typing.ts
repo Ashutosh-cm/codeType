@@ -1,3 +1,4 @@
+import {matches,sqlCaseMask} from './sql.ts'
 ﻿const closers:Record<string,string>={'(':')','[':']','{':'}','"':'"',"'":"'"}
 
 // Match the reference once. Ignore brackets inside quoted strings.
@@ -17,7 +18,7 @@ export function pairedEnds(code:string){
   return ends
 }
 
-export function advance(code:string,start:number,key:string,ends:Map<number,number>,indent:boolean){
+export function advance(code:string,start:number,key:string,ends:Map<number,number>,indent:boolean,mask?:Uint8Array){
   let pos=start
   const automatic:number[]=[]
   function skip(){automatic.push(pos++)}
@@ -33,7 +34,7 @@ export function advance(code:string,start:number,key:string,ends:Map<number,numb
     // key can also advance past a run of pending nested closers.
     let target=pos
     while(ends.has(target)&&key!==code[target])target++
-    if(key!==code[target])return {pos:start,automatic,text:key,wrong:true}
+    if(!matches(code,target,key,mask))return {pos:start,automatic,text:key,wrong:true}
     while(pos<target)skip()
     if(ends.has(pos))skip()
     else pos++
@@ -48,7 +49,7 @@ export function advance(code:string,start:number,key:string,ends:Map<number,numb
   return {pos,automatic,text:code.slice(start,pos),wrong:false}
 }
 
-export type Source={id:string,language:string,title:string,longFunction:boolean,contentType:string,code:string}
+export type Source={active?:boolean,id:string,language:string,title:string,longFunction:boolean,contentType:string,code:string}
 export type Settings={seconds:number,lines:number}
 export function lineCount(code:string){return code.replace(/\n$/,'').split('\n').length}
 export function rates(attempts:number,correct:number,credit:number,time:number){
@@ -70,6 +71,7 @@ export class Session {
   sources:Source[]
   settings:Settings
   ide:boolean
+  mask?:Uint8Array
   ends=new Map<number,number>()
   completed:string[]=[]
   samples:Sample[]=[]
@@ -92,7 +94,10 @@ export class Session {
     this.prepare()
   }
   get item(){return this.sources[this.completed.length%this.sources.length]}
-  prepare(){if(this.ide)this.ends=pairedEnds(this.item.code)}
+  prepare(){
+    this.mask=this.item.language==='sql'?sqlCaseMask(this.item.code):undefined
+    if(this.ide)this.ends=pairedEnds(this.item.code)
+  }
   get stats(){return rates(this.attempts,this.correct,this.correct,this.elapsed)}
   sample(end:number){
     const last=this.samples.at(-1)
@@ -126,7 +131,7 @@ export class Session {
     for(const char of value.replace(/\r\n?/g,'\n')){
       if(this.done)break
       const {code,id}=this.item
-      const step=advance(code,this.position,char,this.ends,this.ide&&indent)
+      const step=advance(code,this.position,char,this.ends,this.ide&&indent,this.mask)
       if(!step)continue
       handled=true
       this.started??=now

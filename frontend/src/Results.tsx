@@ -1,3 +1,4 @@
+import {PhoneSession} from './phone'
 import {useEffect,useRef,useState} from 'react'
 import {consistency,type Session} from './typing'
 
@@ -80,12 +81,12 @@ export function Results({session:s,restart,next,user,save}:{session:Session,rest
   },[restart])
   const {seconds,lines}=s.settings
   const source=s.sources[0]
-  const title=[source.title,source.language,source.contentType,s.ide?'IDE':'Strict',seconds?'Timed · '+seconds+'s':'Code · '+(lines?lines+' lines':'Full')].join(' / ')
+  const title=[source.title,source.language,source.contentType,s instanceof PhoneSession?'Phone Mode':s.ide?'IDE':'Strict',seconds?'Timed · '+seconds+'s':'Code · '+(lines?lines+' lines':'Full')].join(' / ')
   const {wpm,rawWpm,accuracy}=s.stats
   const steady=consistency(s.samples)
   const stats={'WPM':fmt(wpm),Accuracy:pct(accuracy),'Raw WPM':fmt(rawWpm),Consistency:pct(steady),
     Elapsed:fmt(s.elapsed)+'s','Lines completed':s.lines}
-  const counts={Correct:s.correct,Incorrect:0,Extra:0,Missed:0,'Correct keys':s.correct,'Incorrect keys':s.errors.length,
+  const counts={Correct:s.correct,Incorrect:s instanceof PhoneSession?s.issues.incorrect:0,Extra:s instanceof PhoneSession?s.issues.extra:0,Missed:s instanceof PhoneSession?s.issues.missed:0,'Correct keys':s.correct,'Incorrect keys':s.errors.length,
     Assisted:s.assisted,Corrected:s.corrected,Deletes:s.deletes}
   const common=new Map<string,number>()
   for(const e of s.errors)common.set(e.expected,(common.get(e.expected)??0)+1)
@@ -113,7 +114,7 @@ export function Results({session:s,restart,next,user,save}:{session:Session,rest
         <Chart session={s}/>
       </div>
       <dl className="summaryStats">
-        <div><dt>test type</dt><dd>{seconds?'time '+seconds:'code '+(lines||'full')}<br/>{source.language}</dd></div>
+        <div><dt>test type</dt><dd>{seconds?'time '+seconds:'code '+(lines||'full')}<br/>{source.language}{s instanceof PhoneSession&&' / Phone Mode'}</dd></div>
         <div><dt>raw</dt><dd title={String(fmt(rawWpm))}>{Math.round(rawWpm)}</dd></div>
         <div><dt>characters</dt><dd>{[counts.Correct,counts.Incorrect,counts.Extra,counts.Missed].join('/')}</dd>
           <small>correct / incorrect / extra / missed</small></div>
@@ -132,7 +133,7 @@ export function Results({session:s,restart,next,user,save}:{session:Session,rest
       <div className="caption" role="status">{copy==='Copy summary'?title:copy}</div>
       <details id="review"><summary>Error review / {s.corrected} corrected / {s.errors.length-s.corrected} unresolved</summary>
         {list(counts)}
-        <small>Wrong keys are rejected immediately. Only matched manual characters remain in the editor.</small>
+        {!(s instanceof PhoneSession)&&<small>Wrong keys are rejected immediately. Only matched manual characters remain in the editor.</small>}
         {common.size>0&&<p>Most missed: {[...common].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([c,n])=>display(c)+' × '+n).join(', ')}</p>}
         {s.errors.map((e,i)=><p key={i}>#{e.round} · {e.line}:{e.column} · expected {display(e.expected)}, typed {display(e.typed)} · {i<s.corrected?'corrected':'unresolved'}</p>)}
       </details>

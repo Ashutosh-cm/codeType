@@ -15,6 +15,14 @@ await click('Code')
 assert.equal(await p.getByLabel('Difficulty').count(),0)
 await click('10')
 const catalog=await (await p.request.get(url+'/api/v1/contents')).json()
+assert.equal(catalog.length,42)
+for(const lang of new Set(catalog.map(i=>i.language))){
+ for(const kind of ['SNIPPET','FUNCTION']){
+  const group=catalog.filter(i=>i.language===lang&&i.contentType===kind)
+  assert.equal(new Set(group.map(i=>i.code)).size,3)
+  assert.ok(group.every(i=>i.code.split('\n').length>=50))
+ }
+}
 const long=catalog.filter(i=>i.longFunction)
 assert.equal(new Set(long.map(i=>i.language)).size,7)
 assert.ok(long.every(i=>i.code.split('\n').length>=50))
@@ -67,15 +75,18 @@ await p.keyboard.press('Control+Enter')
 await p.locator('textarea:focus').waitFor()
 assert.match(await read('.metrics'),/0:15/)
 await click('Code')
+await click('snippet')
+const titles=[]
+for(let i=0;i<4;i++){
+ titles.push(await read('.crumb'))
+ await p.keyboard.press('Control+Enter')
+}
+assert.equal(new Set(titles.slice(0,3)).size,3)
+assert.equal(titles[0],titles[3])
 await click('Next exercise')
+assert.equal(await read('.crumb'),titles[2])
 await click('function')
-assert.ok(await p.getByRole('button',{name:'50',exact:true}).isDisabled())
-await p.locator('textarea').focus()
-await p.keyboard.type('static int doubleIt(int n) {')
-await p.keyboard.press('Enter')
-await p.keyboard.type('return n * 2;')
-await p.keyboard.press('Enter')
-await p.getByText('Saved to history').waitFor()
+assert.ok(await p.getByRole('button',{name:'50',exact:true}).isEnabled())
 console.log('Browser checks passed')
 }finally{await b.close()}
 })()

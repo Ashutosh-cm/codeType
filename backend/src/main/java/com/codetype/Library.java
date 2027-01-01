@@ -13,7 +13,7 @@ class Library {
     Library(JdbcClient db) { this.db = db; }
 
     record Language(UUID id, String name, String slug, String fileExtension) {}
-    record Content(UUID id, String language, String title, String contentType, String difficulty, String code) {
+    record Content(UUID id, String language, String title, String contentType, String difficulty, String code, boolean active) {
         public boolean isLongFunction() {
             return contentType.equals("FUNCTION") && code.lines().count() >= 50;
         }
@@ -25,18 +25,19 @@ class Library {
     }
 
     static final String SELECT = """
-        select c.id,l.slug as language,c.title,c.content_type,c.difficulty,c.code
+        select c.id,l.slug as language,c.title,c.content_type,c.difficulty,c.code,c.active
         from practice_contents c join programming_languages l on c.language_id=l.id
         """;
 
     @GetMapping("/contents")
     List<Content> contents(@RequestParam(defaultValue="") String language,
                            @RequestParam(defaultValue="") String contentType,
-                           @RequestParam(defaultValue="") String difficulty) {
+                           @RequestParam(defaultValue="") String difficulty,
+                           @RequestParam(defaultValue="false") boolean includeArchived) {
         return db.sql(SELECT + """
-            where (?='' or l.slug=?) and (?='' or content_type=?) and (?='' or difficulty=?)
+            where (active or ?) and (?='' or l.slug=?) and (?='' or content_type=?) and (?='' or difficulty=?)
             order by c.id
-            """).params(language,language,contentType,contentType,difficulty,difficulty)
+            """).params(includeArchived,language,language,contentType,contentType,difficulty,difficulty)
             .query(Content.class).list();
     }
 
